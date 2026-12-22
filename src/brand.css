@@ -1,0 +1,97 @@
+/*
+ * brand.css — бренд Saffron Capital поверх темы shadcn (tokens.css).
+ * Подключён в index.css после tokens.css, поэтому значения здесь главнее.
+ *
+ * Берём из бренда Saffron только цвета и шрифты. Размеры текста, кнопок, полей и скругления — как в shadcn.
+ * Компоненты брендбука не берём: их заменяют компоненты shadcn.
+ *
+ * Отступление от брендбука: главная кнопка — винная, а не чёрная
+ * (в брендбуке винный не красит кнопки на белом).
+ */
+
+/* Шрифты: файлы в public/fonts/.
+ *
+ * Поправка вертикальных метрик. Amiri и Tajawal — арабские шрифты: верх и низ строки
+ * в них высокие, под огласовки. Браузер центрирует строку по этим метрикам, и латиница
+ * сидит выше середины — под текстом пустая полоса. Метрики из файлов (доли em):
+ *   Amiri:   ascent 1.124, descent 0.634, line gap 0,   cap height 0.646
+ *   Tajawal: ascent 0.643, descent 0.357, line gap 0.2, cap height 0.633
+ * Задаём свои: верх + низ = 1.2 em (line-height normal = 1.2), верх − низ = высота
+ * заглавной — тогда заглавные стоят ровно по центру строки.
+ *   Amiri:   ascent (1.2 + 0.646) / 2 = 92.3%,  descent 27.7%
+ *   Tajawal: ascent (1.2 + 0.633) / 2 = 91.65%, descent 28.35%
+ * Amiri для интерфейса — отдельное имя «Amiri Text»: заставка подключает «Amiri» своим
+ * CSS без поправки, и поправка не должна сдвигать буквы на её кольцах.
+ */
+@font-face { font-family: "Amiri Text"; src: url(/fonts/Amiri-Regular.ttf) format("truetype"); font-weight: 400; font-style: normal; font-display: swap; ascent-override: 92.3%; descent-override: 27.7%; line-gap-override: 0%; }
+@font-face { font-family: "Amiri Text"; src: url(/fonts/Amiri-Italic.ttf) format("truetype"); font-weight: 400; font-style: italic; font-display: swap; ascent-override: 92.3%; descent-override: 27.7%; line-gap-override: 0%; }
+@font-face { font-family: "Amiri Text"; src: url(/fonts/Amiri-Bold.ttf) format("truetype"); font-weight: 700; font-style: normal; font-display: swap; ascent-override: 92.3%; descent-override: 27.7%; line-gap-override: 0%; }
+@font-face { font-family: "Amiri Text"; src: url(/fonts/Amiri-BoldItalic.ttf) format("truetype"); font-weight: 700; font-style: italic; font-display: swap; ascent-override: 92.3%; descent-override: 27.7%; line-gap-override: 0%; }
+@font-face { font-family: Tajawal; src: url(/fonts/Tajawal-Light.ttf) format("truetype"); font-weight: 300; font-display: swap; ascent-override: 91.65%; descent-override: 28.35%; line-gap-override: 0%; }
+@font-face { font-family: Tajawal; src: url(/fonts/Tajawal-Regular.ttf) format("truetype"); font-weight: 400; font-display: swap; ascent-override: 91.65%; descent-override: 28.35%; line-gap-override: 0%; }
+@font-face { font-family: Tajawal; src: url(/fonts/Tajawal-Medium.ttf) format("truetype"); font-weight: 500; font-display: swap; ascent-override: 91.65%; descent-override: 28.35%; line-gap-override: 0%; }
+@font-face { font-family: Tajawal; src: url(/fonts/Tajawal-Bold.ttf) format("truetype"); font-weight: 700; font-display: swap; ascent-override: 91.65%; descent-override: 28.35%; line-gap-override: 0%; }
+@font-face { font-family: Tajawal; src: url(/fonts/Tajawal-ExtraBold.ttf) format("truetype"); font-weight: 800; font-display: swap; ascent-override: 91.65%; descent-override: 28.35%; line-gap-override: 0%; }
+
+:root {
+  /* Шрифты: Amiri — крупные заголовки и суммы, Tajawal — всё остальное */
+  --font-sans: "Tajawal", system-ui, sans-serif;
+  --font-serif: "Amiri Text", Georgia, serif;
+
+  /* Палитра бренда: шесть цветов, ничего больше */
+  --brand-ink: #1F1F1F;
+  --brand-wine: #762530;
+  --brand-wine-deep: #40141A;
+  --brand-vermilion: #E94E1B;
+  --brand-saffron: #F39200;
+  --brand-grey: #E6E6E6;
+  --brand-white: #F7F7F7;
+  /* Производные */
+  --brand-graphite: #4A4A4A;
+  --brand-caption: #6F6F6F;
+  --brand-error: #C8331B;
+  --brand-success: #2F6B4F;
+
+  /* Тема shadcn в цветах бренда. Чистого #FFFFFF нет. */
+  --background: var(--brand-white);
+  --foreground: var(--brand-ink);
+  --card: var(--brand-white);
+  --card-foreground: var(--brand-ink);
+  --popover: var(--brand-white);
+  --popover-foreground: var(--brand-ink);
+  --primary: var(--brand-wine);
+  --primary-foreground: var(--brand-white);
+  --secondary: var(--brand-grey);
+  --secondary-foreground: var(--brand-ink);
+  --muted: var(--brand-grey);
+  --muted-foreground: var(--brand-caption);
+  --accent: var(--brand-grey);
+  --accent-foreground: var(--brand-ink);
+  --destructive: var(--brand-error);
+  --border: var(--brand-grey);
+  --input: var(--brand-grey);
+  --ring: var(--brand-saffron);
+}
+
+/* Классы Tailwind для цветов бренда: bg-brand-saffron, text-brand-success и т. д. */
+@theme inline {
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-wine: var(--brand-wine);
+  --color-brand-wine-deep: var(--brand-wine-deep);
+  --color-brand-vermilion: var(--brand-vermilion);
+  --color-brand-saffron: var(--brand-saffron);
+  --color-brand-grey: var(--brand-grey);
+  --color-brand-white: var(--brand-white);
+  --color-brand-graphite: var(--brand-graphite);
+  --color-brand-caption: var(--brand-caption);
+  --color-brand-success: var(--brand-success);
+}
+
+/* Прогресс — шафрановый (роль цвета по брендбуку), дорожка — светло-серая.
+   На тёмных экранах камеры дорожка своя (класс bg-white/20). */
+[data-slot="progress"]:not([class*="bg-white"]) {
+  background-color: var(--brand-grey);
+}
+[data-slot="progress-indicator"] {
+  background-color: var(--brand-saffron);
+}

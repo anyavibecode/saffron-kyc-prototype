@@ -1,0 +1,17 @@
+# Пакеты: ставятся из package-lock.json, в git не нужны
+node_modules/
+
+# Сборка и кэш Vite
+dist/
+.vite/
+
+# Служебные файлы Mac
+.DS_Store
+
+# Ключи и настройки окружения: никогда в git
+.env
+.env.*
+
+# Журналы
+*.log
+npm-debug.log*
