@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 import { buildSaffronSplash, fitSaffronSplash, loadSplashFonts } from "./saffron-splash";
 import "./saffron-splash.css";
 
@@ -23,6 +23,10 @@ export function SaffronSplash({
   wordmark?: boolean
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Свой префикс id градиентов у каждой заставки. Все флоу живут на странице одновременно (App.tsx),
+  // и с общим префиксом «ss» url(#…) у James и Emily брал градиент из скрытой заставки Layla — узор не рисовался.
+  // Префикс строится здесь из useId, снаружи не приходит; лишние символы убраны (их отбросила бы проверка в buildSaffronSplash).
+  const idPrefix = `ss${useId().replace(/[^A-Za-z0-9_-]/g, "")}`;
 
   useEffect(() => {
     const root = ref.current;
@@ -32,11 +36,11 @@ export function SaffronSplash({
     root.innerHTML = "";
     loadSplashFonts().then(() => {
       if (!alive) return;
-      root.innerHTML = buildSaffronSplash({ wordmark: wordmark === true });
+      root.innerHTML = buildSaffronSplash({ wordmark: wordmark === true, idPrefix });
       stop = fitSaffronSplash(root);
     });
     return () => { alive = false; stop(); };
-  }, [replayKey, wordmark]);
+  }, [replayKey, wordmark, idPrefix]);
 
   return <div ref={ref} className={`ss-root ${className ?? ""}`} />;
 }

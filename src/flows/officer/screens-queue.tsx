@@ -8,7 +8,7 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/in
 import { Label } from "@/components/ui/label"
 import { ARCHIVE_TOTAL, PAGE_SIZE, STATUS_LABEL, isArchive, money, type QueueRow, type QueueStatus } from "./data"
 import { fmtDate } from "./format"
-import { StatusTag, Tag } from "./blocks"
+import { CONSOLE_CARD, StatusTag, Tag } from "./blocks"
 import { useOfficer } from "./nav"
 
 type Chip = "all" | "active" | Exclude<QueueStatus, "approved" | "rejected">
@@ -55,7 +55,7 @@ export function Queue() {
     <div className="space-y-5 px-8 py-8">
       <div className="flex items-start justify-between gap-6">
         <div className="space-y-1">
-          <h1 className="text-3xl font-bold">Applications</h1>
+          <h1 className="font-serif text-4xl font-bold">Applications</h1>
           <p className="text-muted-foreground">Active first, oldest first within each status. Review within 2 business days.</p>
         </div>
         <InputGroup className="h-10 w-[300px]">
@@ -78,7 +78,7 @@ export function Queue() {
               onClick={() => setChip(c.id)}
               className={cn(
                 "inline-flex h-8 items-center gap-1.5 rounded-full border px-3 text-sm font-medium",
-                chip === c.id && "border-foreground bg-secondary",
+                chip === c.id ? "border-primary bg-primary text-primary-foreground [&>span]:text-primary-foreground/75" : "bg-card hover:bg-muted/60",
               )}
             >
               {c.label}
@@ -99,7 +99,7 @@ export function Queue() {
         </div>
       </div>
 
-      <div className="overflow-hidden rounded-xl border bg-card">
+      <div className={cn("overflow-hidden", CONSOLE_CARD)}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b text-left text-xs text-muted-foreground">

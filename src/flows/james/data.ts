@@ -1,5 +1,5 @@
 // Данные флоу James Carter, финансовый директор Hudson Ridge Capital LLC (Нью-Йорк).
-// Тексты и значения — из вайрфреймов (inbox/kyc-ny-company-representative-handoff.zip, flow.json).
+// Тексты и значения — из вайрфреймов (пакет макетов представителя компании, flow.json).
 // Все люди, компании, номера и документы выдуманные.
 
 export const JAMES = {

@@ -19,7 +19,9 @@ const ROOTS: PageId[] = ["Loader", "Main", "BenHome", "BenSubmitted", "BenHomeDo
 
 export function EmilyFlow() {
   const store = usePrototypeStore()
-  const [stack, setStack] = useState<PageId[]>(["Loader"])
+  // Анимированная заставка — только у Layla, первой роли сценария.
+  // Emily начинает сразу со входа: узор в конечном кадре, панель поднята. Loader доступен стрелками.
+  const [stack, setStack] = useState<PageId[]>(["Main"])
   const [sheet, setSheet] = useState<SheetId | null>(null)
   const [exitOpen, setExitOpen] = useState(false)
   const [fromReview, setFromReview] = useState(false)
@@ -123,9 +125,10 @@ export function EmilyFlow() {
           screens={SCREENS}
           current={current}
           onJump={(id) => go(id as ScreenId)}
-          approveLabel={`Officer approves ${EMILY.company}`}
+          approveLabel={`Officer approves ${EMILY.company.replace(/ LLC$/, "")}`}
           canApprove={company.canApprove}
           onApprove={() => store.approve(EMILY.reference)}
+          thumbs="/thumbs/emily"
         />
       </div>
     </EmilyNavContext.Provider>

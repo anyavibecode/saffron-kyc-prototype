@@ -18,7 +18,9 @@ import { RepHomeActive, RepHomeReview, RepHomeWaiting, RepSubmitted } from "./sc
 export function JamesFlow() {
   const store = usePrototypeStore()
   const flow = useKycFlow({
-    first: "Loader" as PageId,
+    // Анимированная заставка — только у Layla, первой роли сценария.
+    // James начинает сразу со входа: узор в конечном кадре, панель поднята. Loader доступен стрелками.
+    first: "Main" as PageId,
     roots: ROOTS,
     review: "RepReview",
     exit: "RepExit",
@@ -72,9 +74,10 @@ export function JamesFlow() {
           screens={SCREENS}
           current={flow.current}
           onJump={(id) => flow.go(id as ScreenId)}
-          approveLabel={`Officer approves ${JAMES.company}`}
+          approveLabel={`Officer approves ${JAMES.company.replace(/ LLC$/, "")}`}
           canApprove={company.canApprove}
           onApprove={() => store.approve(JAMES.reference)}
+          thumbs="/thumbs/james"
         />
       </div>
     </JamesNavContext.Provider>

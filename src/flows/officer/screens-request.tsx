@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator"
 import { Textarea } from "@/components/ui/textarea"
 import { LAYLA_REF, PERSONS, REPLY_DAYS, TODAY, usd } from "./data"
 import { addBusinessDays, fmtDate, fmtDay } from "./format"
+import { CONSOLE_CARD } from "./blocks"
 import { useOfficer } from "./nav"
 
 const SECTIONS = ["Identity", "Address", "Investor status", "Source of funds", "Other"] as const
@@ -63,14 +64,14 @@ export function RequestDocument() {
             Request document
           </span>
         </nav>
-        <h1 className="text-3xl font-bold">Request a document</h1>
+        <h1 className="font-serif text-4xl font-bold">Request a document</h1>
         <p className="text-muted-foreground">
           From {L.full_name} · {LAYLA_REF}. She answers in the app.
         </p>
       </div>
 
       <div className="grid grid-cols-[720px_320px] items-start gap-8">
-        <div className="space-y-5 rounded-xl border bg-card p-6">
+        <div className={cn("space-y-5 p-6", CONSOLE_CARD)}>
           <div className="space-y-2">
             <div className="text-sm font-bold" id="req-section">
               Section

@@ -10,7 +10,7 @@ import { Separator } from "@/components/ui/separator"
 import { PhoneSheet } from "@/components/phone/phone-sheet"
 import { DetailsCard, FileLink, KeyValue, Screen, ScreenTitle, SimpleCard } from "@/components/mobile/blocks"
 import { Declarations, ReviewRows, ReviewSheetBody, SignaturePad } from "@/components/mobile/kyc"
-import { ADDRESS_ROWS, EMILY, LICENSE_ROWS, formatSsnMasked, formatToday, pepValid, signedFields, type Address, type EmilyData, type License } from "./data"
+import { ADDRESS_ROWS, EMILY, LICENSE_ROWS, formatSsnMasked, formatToday, pepValid, signedFields, STEPS, type Address, type EmilyData, type License } from "./data"
 import { useEmily, type SheetId } from "./nav"
 import { useStepBar } from "./screens-id"
 import { PepForm, SsnField } from "./screens-data"
@@ -34,7 +34,9 @@ export function BenReview({ sheet, onSheet }: { sheet: SheetId | null; onSheet: 
     "I agree to the processing of my personal data for KYC",
   ]
   // Данные могли поправить в шторке: проверяем их ещё раз.
-  const ready = data.declarations.every(Boolean) && data.signature !== null && data.ssn.length === 9 && pepValid(data)
+  // Шаги 1–5 пройдены по флоу. Прыжок стрелками служебной панели шаги не отмечает — отправить так нельзя.
+  const stepsOk = STEPS.filter((s) => s.screen !== "BenReview").every((s) => data.done.includes(s.n))
+  const ready = stepsOk && data.declarations.every(Boolean) && data.signature !== null && data.ssn.length === 9 && pepValid(data)
   return (
     <Screen
       header={bar}
@@ -69,6 +71,9 @@ export function BenReview({ sheet, onSheet }: { sheet: SheetId | null; onSheet: 
       />
       {data.signatureReset && !data.signature && (
         <p role="status" className="mt-2 text-sm text-brand-error">Your details changed. Please sign again.</p>
+      )}
+      {!stepsOk && (
+        <p className="mt-3 text-sm text-muted-foreground">Some steps aren't finished yet. Go back to the checklist and finish them.</p>
       )}
 
       <ReviewSheets sheet={sheet} onSheet={onSheet} />

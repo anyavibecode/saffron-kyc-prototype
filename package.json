@@ -1,8 +1,8 @@
 {
-  "name": "vite-shadcn",
+  "name": "saffron-kyc-prototype",
   "private": true,
   "version": "0.0.0",
-  "description": "Saffron Capital · KYC prototype: 4 сквозных флоу (Layla, James, Emily, офицер)",
+  "description": "Saffron Capital KYC concept prototype: four linked roles — investor Layla, company representative James, beneficial owner Emily and KYC officer Omar Haddad",
   "type": "module",
   "scripts": {
     "dev": "vite",

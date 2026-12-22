@@ -1,4 +1,4 @@
-// Экраны консоли офицера и переходы. SCREENS — 6 экранов вайрфрейма по порядку flow.json, подписи — его title.
+// Экраны консоли офицера и переходы. SCREENS — 6 экранов вайрфрейма по порядку flow.json; номера 1–6 по порядку списка, названия — title из flow.json.
 // W2b и W2c — один экран (заявка Hudson): вид зависит от того, снято ли совпадение. W2d — окно поверх W2c.
 
 import { createContext, useContext } from "react"
@@ -6,12 +6,12 @@ import type { OfficerCase } from "@/prototype/store"
 import type { QueueRow, QueueStatus } from "./data"
 
 export const SCREENS = {
-  Main: "W1 Application queue",
-  Review: "W2 Application details · Layla",
-  Request: "W3 Request a document",
-  ReviewCompany: "W2b Application details · company",
-  ReviewCompanyCleared: "W2c Company · false positive cleared",
-  ReviewCompanyApprove: "W2d Company · approve",
+  Main: "1 Application queue",
+  Review: "2 Application details · Layla",
+  Request: "3 Request a document",
+  ReviewCompany: "4 Application details · company",
+  ReviewCompanyCleared: "5 Company · false positive cleared",
+  ReviewCompanyApprove: "6 Company · approve",
 } as const
 
 export type ScreenId = keyof typeof SCREENS
@@ -34,6 +34,8 @@ export type OfficerNav = {
   falsePositiveOpen: boolean
   setFalsePositiveOpen: (v: boolean) => void
   approve: (reference: string) => void
+  /** Заявка отправлена и стоит в очереди. Стрелки служебной панели показывают и неотправленную — её одобрить нельзя. */
+  inQueue: (reference: string) => boolean
   /** Сколько заявок со статусом New — счётчик у пункта Applications. */
   newCount: number
 }

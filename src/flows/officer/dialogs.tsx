@@ -102,7 +102,9 @@ export function ApproveDialog({
   lines: ReactNode[]
   consequence: string
 }) {
-  const { approveOpen, setApproveOpen, approve } = useOfficer()
+  const { approveOpen, setApproveOpen, approve, inQueue } = useOfficer()
+  // Стрелка служебной панели на W2d открывает окно и у неотправленной заявки: показать можно, одобрить — нет.
+  const submitted = inQueue(reference)
   const [note, setNote] = useState("")
   return (
     <ConsoleDialog open={approveOpen} onOpenChange={setApproveOpen} title={title} description={meta}>
@@ -121,11 +123,12 @@ export function ApproveDialog({
         <Textarea id="approve-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
       </div>
       <p className="text-sm text-muted-foreground">{consequence}</p>
+      {!submitted && <p className="text-sm text-brand-error">Not submitted yet. Submit it in the investor's flow first.</p>}
       <div className="flex justify-end gap-2">
         <Button variant="outline" size="lg" onClick={() => setApproveOpen(false)}>
           Cancel
         </Button>
-        <Button size="lg" onClick={() => approve(reference)}>
+        <Button size="lg" onClick={() => approve(reference)} disabled={!submitted}>
           Approve
         </Button>
       </div>

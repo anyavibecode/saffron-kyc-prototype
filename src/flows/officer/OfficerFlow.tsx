@@ -1,28 +1,13 @@
-// Консоль офицера Omar Haddad (десктоп 1440×900) по вайрфрейму inbox/kyc-officer-console-handoff.zip.
+// Консоль офицера Omar Haddad (десктоп 1440×900) по вайрфрейму консоли офицера.
 // Связь с инвесторами — через общее хранилище: отправка Layla, James и Emily создаёт строку в очереди,
 // решение офицера видят их телефоны.
 
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { DesktopFrame } from "@/components/desktop/desktop-frame"
-import { PrototypePanel } from "@/prototype/PrototypePanel"
-import { useCompanyCase } from "@/prototype/company"
+import { PANEL_BAR_H, PrototypePanel } from "@/prototype/PrototypePanel"
 import { usePrototypeStore, type OfficerCase } from "@/prototype/store"
-import {
-  HUDSON_APP,
-  HUDSON_CO,
-  HUDSON_REF,
-  LAYLA_APP,
-  LAYLA_REF,
-  OTHER_ROWS,
-  PERSONS,
-  TODAY,
-  WIRE,
-  city,
-  nextFor,
-  sortQueue,
-  type QueueRow,
-  type QueueStatus,
-} from "./data"
+import { HUDSON_APP, HUDSON_CO, HUDSON_REF, LAYLA_APP, LAYLA_REF, PERSONS, TODAY, WIRE } from "./data"
+import { useOfficerQueue } from "./queue"
 import { ConsoleShell } from "./blocks"
 import { OfficerNavContext, SCREENS, type OfficerNav, type PageId, type ScreenId } from "./nav"
 import { Queue } from "./screens-queue"
@@ -43,49 +28,11 @@ export function OfficerFlow() {
     setPage(p)
   }, [])
 
-  // Кто уже отправил. Компания попадает в очередь, только когда отправил James и прошли все владельцы.
-  const layla = store.submissions.find((s) => s.reference === LAYLA_REF)
-  const hudson = useCompanyCase(HUDSON_REF)
-  const laylaIn = Boolean(layla)
-  const hudsonIn = Boolean(hudson.companySubmittedAt) && hudson.allOwnersVerified
+  // Кто отправил, статусы, строки очереди и счётчик New — общий расчёт с чипсом Omar в шапке (queue.ts).
+  const { hudson, laylaIn, hudsonIn, statusOf, rows, newCount } = useOfficerQueue()
+  const inQueue = useCallback((ref: string) => (ref === LAYLA_REF ? laylaIn : ref === HUDSON_REF ? hudsonIn : false), [laylaIn, hudsonIn])
 
   const caseOf = useCallback((ref: string) => store.cases[ref] ?? EMPTY, [store.cases])
-  const statusOf = useCallback(
-    (ref: string): QueueStatus => {
-      const c = store.cases[ref] ?? EMPTY
-      if (store.submissions.some((s) => s.reference === ref && s.status === "approved")) return "approved"
-      if (c.request) return "waiting_for_client"
-      if (c.opened) return "in_review"
-      return "new"
-    },
-    [store.cases, store.submissions],
-  )
-
-  const rows = useMemo(() => {
-    const list: QueueRow[] = [...OTHER_ROWS]
-    const own = (ref: string, app: typeof LAYLA_APP | typeof HUDSON_APP, applicant: string, opens: QueueRow["opens"], flags: QueueRow["flags"]): QueueRow => {
-      const status = statusOf(ref)
-      const c = store.cases[ref] ?? EMPTY
-      return {
-        reference: ref,
-        applicant,
-        type: app.type as QueueRow["type"],
-        place: city(app.jurisdiction),
-        status,
-        flags: status === "approved" ? [] : flags,
-        submitted: app.submitted_at,
-        next: nextFor(status, app.submitted_at, { request: c.request?.document, requestSent: c.request?.sentAt, decided: c.approvedOn }),
-        opens,
-        decided: c.approvedOn,
-      }
-    }
-    if (laylaIn) list.push(own(LAYLA_REF, LAYLA_APP, PERSONS.layla.full_name, "Review", []))
-    if (hudsonIn) {
-      const cleared = Boolean(store.cases[HUDSON_REF]?.cleared)
-      list.push(own(HUDSON_REF, HUDSON_APP, HUDSON_CO.legal_name, "ReviewCompany", cleared ? [] : [{ text: "Possible sanctions match", tone: "danger" }]))
-    }
-    return sortQueue(list)
-  }, [laylaIn, hudsonIn, statusOf, store.cases])
 
   const open = useCallback(
     (ref: string) => {
@@ -98,11 +45,13 @@ export function OfficerFlow() {
 
   const approve = useCallback(
     (ref: string) => {
+      // Стрелки служебной панели открывают экраны и неотправленных заявок: одобрить можно только заявку из очереди.
+      if (!inQueue(ref)) return
       store.approve(ref)
       store.updateCase(ref, { approvedOn: TODAY })
       go("Main")
     },
-    [store, go],
+    [store, go, inQueue],
   )
 
   /** Служебная кнопка: отправить заявки Layla, James и Emily, как будто их флоу пройдены. */
@@ -137,8 +86,6 @@ export function OfficerFlow() {
     } else go(id)
   }
 
-  const newCount = rows.filter((r) => r.status === "new").length
-
   const nav = useMemo<OfficerNav>(
     () => ({
       page,
@@ -153,9 +100,10 @@ export function OfficerFlow() {
       falsePositiveOpen,
       setFalsePositiveOpen,
       approve,
+      inQueue,
       newCount,
     }),
-    [page, go, open, rows, statusOf, caseOf, store.updateCase, approveOpen, falsePositiveOpen, approve, newCount],
+    [page, go, open, rows, statusOf, caseOf, store.updateCase, approveOpen, falsePositiveOpen, approve, inQueue, newCount],
   )
 
   return (
@@ -172,7 +120,7 @@ export function OfficerFlow() {
           screens={SCREENS}
           current={current}
           onJump={(id) => jump(id as ScreenId)}
-          approveLabel="Fill queue as in wireframe"
+          approveLabel="Fill queue with sample data"
           canApprove={missing.length > 0}
           onApprove={fillQueue}
         />
@@ -200,14 +148,24 @@ function FitToBox({ children }: { children: ReactNode }) {
   const inner = useRef<HTMLDivElement>(null)
   const [scale, setScale] = useState(1)
   const [size, setSize] = useState({ w: 0, h: 0 })
+  const [left, setLeft] = useState(0)
 
   useLayoutEffect(() => {
     const o = outer.current, i = inner.current
     if (!o || !i) return
     const fit = () => {
       const w = i.offsetWidth, h = i.offsetHeight
+      const W = o.clientWidth, H = o.clientHeight
+      // Роль скрыта (hidden): размеров нет — оставляем прошлые, пересчитаем, когда покажут.
+      if (!w || !W) return
+      // Служебная панель свёрнута в строку внизу справа и заходит в поле на PANEL_BAR_H − 24 px (24 — отступ поля):
+      // снизу оставляем это место и ещё 8 px. Десктоп — по центру, больше 100 % не растёт.
+      // Раскрытая панель выезжает поверх десктопа — как выдвижная шторка.
+      const free = H - (PANEL_BAR_H - 24) - 8
+      const k = Math.min(1, W / w, free / h)
       setSize({ w, h })
-      setScale(Math.min(1, o.clientWidth / w, o.clientHeight / h))
+      setScale(k)
+      setLeft((W - w * k) / 2)
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -217,7 +175,7 @@ function FitToBox({ children }: { children: ReactNode }) {
 
   return (
     <div ref={outer} className="h-full min-w-0 flex-1">
-      <div className="mx-auto" style={{ width: size.w ? size.w * scale : undefined, height: size.h ? size.h * scale : undefined }}>
+      <div style={{ marginLeft: left, width: size.w ? size.w * scale : undefined, height: size.h ? size.h * scale : undefined }}>
         <div ref={inner} className="w-fit origin-top-left" style={{ transform: `scale(${scale})` }}>
           {children}
         </div>

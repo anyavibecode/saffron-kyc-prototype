@@ -86,6 +86,7 @@ export function LaylaFlow() {
           approveLabel={`Officer approves ${LAYLA.firstName}`}
           canApprove={Boolean(mine) && !approved}
           onApprove={() => store.approve(LAYLA.reference)}
+          thumbs="/thumbs/layla"
         />
       </div>
     </LaylaNavContext.Provider>

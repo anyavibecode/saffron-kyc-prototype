@@ -1,5 +1,5 @@
 // Данные флоу Layla Ahmed Al Mansoori: физлицо из Абу-Даби, вход через UAE PASS.
-// Тексты и значения — из вайрфреймов (inbox/kyc-abudhabi-individual-handoff.zip, flow.json).
+// Тексты и значения — из вайрфреймов (пакет макетов физлица из Абу-Даби, flow.json).
 // Все люди, номера и документы выдуманные (документы — public/mock-docs/*-layla.*).
 
 import type { PepRole, YesNo } from "@/components/mobile/forms"

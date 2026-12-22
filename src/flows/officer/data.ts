@@ -1,5 +1,5 @@
 // Данные консоли офицера. Единый источник — src/data/mock-data.json (копия из
-// inbox/kyc-officer-console-handoff.zip, mock-data/). В экраны значения руками не вбиваем.
+// пакета макетов консоли офицера, mock-data/). В экраны значения руками не вбиваем.
 // То, чего в mock-data.json нет, но есть в вайрфрейме (flow.json): время загрузки документов,
 // подписи миниатюр, строки таблиц — в блоке FROM_WIREFRAME, с пометкой.
 
@@ -10,7 +10,7 @@ import { addBusinessDays, fmtDay, fmtDayTime, money, usd } from "./format"
 export const TODAY = "2026-12-22"
 
 export const OFFICER = MOCK.officers[0]!
-export const FUND_PLACEHOLDER = "[Fund name] · KYC"
+// «[Fund name] · KYC» вайрфрейма заменён логотипом SaffronLogo в боковой панели (blocks.tsx, ConsoleShell).
 
 export type QueueStatus = keyof typeof MOCK.statuses
 export const STATUS_LABEL = MOCK.statuses

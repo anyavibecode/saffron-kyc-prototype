@@ -65,6 +65,8 @@ function useCaseScreen(reference: string, firstDoc: string) {
     nav,
     c,
     status: nav.statusOf(reference),
+    /** Заявка в очереди. Неотправленную (открыта стрелками служебной панели) не одобрить. */
+    submitted: nav.inQueue(reference),
     isChecked: (n: number) => Boolean(checked[n]),
     setChecked: (n: number, v: boolean) => nav.updateCase(reference, (cc) => ({ checked: { ...cc.checked, [n]: v } })),
     count,
@@ -185,7 +187,8 @@ export function ReviewLayla() {
           meta={LAYLA_META}
           onBack={() => nav.go("Main")}
           onRequest={() => nav.go("Request")}
-          canApprove={s.allChecked}
+          canApprove={s.allChecked && s.submitted}
+          notSubmitted={!s.submitted}
           onApprove={() => nav.setApproveOpen(true)}
         />
       }
@@ -458,7 +461,8 @@ export function ReviewCompany() {
           status={s.status}
           meta={HUDSON_META}
           onBack={() => nav.go("Main")}
-          canApprove={s.allChecked}
+          canApprove={s.allChecked && s.submitted}
+          notSubmitted={!s.submitted}
           onApprove={() => nav.setApproveOpen(true)}
         />
       }

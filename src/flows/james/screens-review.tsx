@@ -1,5 +1,5 @@
 // Шаг 5: RepReview и шторки RepSumDocs, RepSumCompany, RepSumOwners, RepSumQualify.
-// Правка — прямо в шторке, как у Emily: Edit превращает строки в поля, Done — обратно (решение человека 2026-12-22).
+// Правка — прямо в шторке, как у Emily: Edit превращает строки в поля, Done — обратно.
 // Прошла ли Emily — из общего хранилища: роли связаны.
 
 import { useEffect, useRef, useState } from "react"
@@ -15,7 +15,7 @@ import { PhoneSheet } from "@/components/phone/phone-sheet"
 import { DetailsCard, FileLink, FileRow, KeyValue, RadioCards, Screen, ScreenTitle, SimpleCard, StatusBadge, UploadBox } from "@/components/mobile/blocks"
 import { Declarations, ReviewRows, ReviewSheetBody, SignaturePad } from "@/components/mobile/kyc"
 import { fillOnClick } from "@/prototype/autofill"
-import { BASES, COMPANY_DOCS, JAMES, JAMES_SAMPLES, OWNERS, isEmail, registeredAddress, signedFields, type Company, type JamesData } from "./data"
+import { BASES, COMPANY_DOCS, JAMES, JAMES_SAMPLES, OWNERS, STEPS, isEmail, registeredAddress, signedFields, type Company, type JamesData } from "./data"
 import { useJames, useOwnerVerified, type ReviewSheetId } from "./nav"
 import { useStepBar } from "./screens-start"
 import { DocsEditor, OwnerEmailFields, QualifyEvidence } from "./screens-company"
@@ -43,7 +43,9 @@ export function RepReview() {
     "I understand the fund will treat the company as a Professional Client, and some protections for retail clients won't apply",
     "I certify the company's Form W-9: name, address, EIN and tax classification are correct",
   ]
-  const ready = data.declarations.every(Boolean) && data.signature !== null && data.signatoryId
+  // Шаги 1–4 пройдены по флоу. Прыжок стрелками служебной панели шаги не отмечает — отправить так нельзя.
+  const stepsOk = STEPS.filter((s) => s.screen !== "RepReview").every((s) => data.done.includes(s.n))
+  const ready = stepsOk && data.declarations.every(Boolean) && data.signature !== null && data.signatoryId
   return (
     <Screen
       header={bar}
@@ -112,6 +114,9 @@ export function RepReview() {
         <p role="status" className="mt-2 text-sm text-brand-error">
           Your details changed. Please sign again.
         </p>
+      )}
+      {!stepsOk && (
+        <p className="mt-3 text-sm text-muted-foreground">Some steps aren't finished yet. Go back to the checklist and finish them.</p>
       )}
 
       <ReviewSheets sheet={sheet} />

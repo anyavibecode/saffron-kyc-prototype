@@ -1,6 +1,6 @@
 // Шаг 9: ReviewSign и шесть шторок SumIdentity, SumAddress, SumTax, SumInvestor, SumFunds, SumPEP.
 // Правка — прямо в шторке, как у Emily и James: Edit превращает таблицы в поля шага, Done — обратно
-// (решение человека 2026-12-22). На экран шага шторка не уводит. Подпись сбрасывается, если данные поменялись.
+// На экран шага шторка не уводит. Подпись сбрасывается, если данные поменялись.
 
 import { useEffect, useRef, useState } from "react"
 import { CheckIcon, ChevronLeftIcon, PencilIcon } from "lucide-react"

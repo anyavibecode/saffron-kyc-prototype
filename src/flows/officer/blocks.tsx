@@ -1,7 +1,10 @@
-// Блоки консоли офицера по вайрфрейму (inbox/kyc-officer-console-handoff.zip, SCREENS.md).
-// Вид не доводим (решение человека 2026-12-22): shadcn и тема прототипа, без бордовой панели брендбука.
+// Блоки консоли офицера по вайрфрейму (SCREENS.md).
+// Вид — по мобильным флоу (эталон): бордовая боковая панель с узором, светлая панель контента, карточки с тенью.
+// Тексты, поля и переходы — по вайрфрейму.
 
 import { useState, type ReactNode } from "react"
+import { SaffronLogo } from "@/components/brand/SaffronLogo"
+import { SaffronSplash } from "@/components/splash/SaffronSplash"
 import { AlertTriangleIcon, CheckIcon, ChevronLeftIcon, ExternalLinkIcon, MinusIcon, RotateCwIcon, ZoomInIcon, ZoomOutIcon } from "lucide-react"
 import { Tooltip as TooltipPrimitive } from "radix-ui"
 import { cn } from "@/lib/utils"
@@ -13,7 +16,7 @@ import { Progress } from "@/components/ui/progress"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Separator } from "@/components/ui/separator"
 import { useDesktopScreen } from "@/components/desktop/desktop-frame"
-import { FUND_PLACEHOLDER, OFFICER, STATUS_LABEL, type QueueStatus, type ViewerDoc } from "./data"
+import { OFFICER, STATUS_LABEL, type QueueStatus, type ViewerDoc } from "./data"
 
 // ---------- Метки ----------
 
@@ -53,18 +56,39 @@ export function StatusTag({ status }: { status: QueueStatus }) {
 
 // ---------- Каркас ----------
 
-/** Каркас консоли: боковая панель слева, контент справа прокручивается. */
+/** Фон панели контента: между светло-серым и белым бренда (#EEEEEE). Карточки на нём — белые бренда (#F7F7F7). */
+const CONTENT_BG = "bg-[color-mix(in_srgb,var(--brand-grey)_50%,var(--brand-white))]"
+
+/** Карточка консоли: без рамки, мягкая тень цвета тёмно-бордового заставки. */
+export const CONSOLE_CARD = "rounded-2xl bg-card shadow-[0_1px_2px_rgb(19_10_12/0.05),0_6px_20px_-4px_rgb(19_10_12/0.08)]"
+
+/**
+ * Каркас консоли: тёмная боковая панель слева, контент — светлая панель со скруглением слева, прокручивается.
+ * Боковая панель — как шапка главной в телефоне: узор заставки в фоновом (тусклом) состоянии сходит в бордовый
+ * градиент; логотип светлым, как на заставке. Узор и градиент лежат и под скруглёнными углами панели контента.
+ */
 export function ConsoleShell({ newCount, onApplications, children }: { newCount: number; onApplications: () => void; children: ReactNode }) {
   return (
-    <div className="flex h-full">
-      <aside className="flex w-[220px] shrink-0 flex-col border-r bg-muted/40 px-3 py-6">
-        <div className="px-3 text-lg font-bold">{FUND_PLACEHOLDER}</div>
-        <nav className="mt-6 space-y-1" aria-label="Main">
+    // Тёмный фон — только под боковой панелью и скруглёнными углами контента (280 px), не под всем экраном:
+    // иначе при уменьшении он проступал полоской по верхнему краю панели контента.
+    <div className="relative flex h-full">
+      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 w-[280px] overflow-hidden bg-[#130A0C]">
+        {/* Узор на всю высоту. Сверху его накрывает полупрозрачный градиент: узор чуть проступает,
+            книзу градиент сходит на нет и узор виден как под шапкой главной в телефоне. */}
+        <SaffronSplash wordmark={false} className="ss-static" />
+        <div className="absolute inset-0 bg-[radial-gradient(120%_55%_at_0%_0%,rgb(118_37_48/0.85)_0%,rgb(74_24_32/0.8)_40%,transparent_80%),linear-gradient(to_bottom,rgb(42_15_19/0.85)_0%,rgb(42_15_19/0.6)_40%,transparent_75%)]" />
+      </div>
+
+      <aside className="surface-wine relative flex w-[240px] shrink-0 flex-col bg-transparent px-4 pt-8 pb-6 text-foreground">
+        <div className="flex justify-center px-2">
+          <SaffronLogo size={24} tone="dark" />
+        </div>
+        <nav className="mt-10 space-y-1" aria-label="Main">
           <button
             type="button"
             onClick={onApplications}
             aria-current="page"
-            className="flex h-10 w-full items-center justify-between rounded-md bg-secondary px-3 text-sm font-bold"
+            className="flex h-11 w-full items-center justify-between rounded-full bg-[color-mix(in_srgb,var(--brand-white)_14%,transparent)] px-4 text-sm font-bold shadow-[inset_0_1px_0_rgb(247_247_247/0.08)]"
           >
             Applications
             {newCount > 0 && (
@@ -73,17 +97,17 @@ export function ConsoleShell({ newCount, onApplications, children }: { newCount:
               </span>
             )}
           </button>
-          {/* Остальные разделы — заглушки: серые, не нажимаются, без счётчиков (SCREENS.md). */}
+          {/* Остальные разделы — заглушки: приглушены, не нажимаются, без счётчиков (SCREENS.md). */}
           {["Clients", "Client requests", "Deals"].map((item) => (
-            <button key={item} type="button" disabled className="flex h-10 w-full items-center px-3 text-sm text-muted-foreground/70">
+            <button key={item} type="button" disabled className="flex h-11 w-full items-center px-4 text-sm text-muted-foreground/70">
               {item}
             </button>
           ))}
         </nav>
         <div className="mt-auto">
-          <Separator className="mb-4" />
+          <Separator className="mb-4 bg-[color-mix(in_srgb,var(--brand-white)_15%,transparent)]" />
           <div className="flex items-center gap-3 px-2">
-            <Avatar className="size-9">
+            <Avatar className="size-10">
               <AvatarImage src="/avatars/omar-avatar.jpg" alt="" />
               <AvatarFallback>{OFFICER.initials}</AvatarFallback>
             </Avatar>
@@ -94,7 +118,7 @@ export function ConsoleShell({ newCount, onApplications, children }: { newCount:
           </div>
         </div>
       </aside>
-      <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+      <main className={cn("relative min-w-0 flex-1 overflow-y-auto rounded-l-[28px]", CONTENT_BG)}>{children}</main>
     </div>
   )
 }
@@ -133,6 +157,7 @@ export function CaseHeader({
   onBack,
   onRequest,
   canApprove,
+  notSubmitted,
   onApprove,
 }: {
   name: string
@@ -141,6 +166,8 @@ export function CaseHeader({
   onBack: () => void
   onRequest?: () => void
   canApprove: boolean
+  /** Заявку ещё не отправили (экран открыт стрелками служебной панели): одобрить нельзя. */
+  notSubmitted?: boolean
   onApprove: () => void
 }) {
   const approved = status === "approved"
@@ -149,7 +176,7 @@ export function CaseHeader({
       <div className="space-y-2">
         <BackLink onClick={onBack} />
         <div className="flex items-center gap-3">
-          <h1 className="text-3xl font-bold">{name}</h1>
+          <h1 className="font-serif text-4xl font-bold">{name}</h1>
           <StatusTag status={status} />
         </div>
         <p className="text-sm text-muted-foreground">{meta}</p>
@@ -167,7 +194,7 @@ export function CaseHeader({
             Approve
           </Button>
         ) : (
-          <Hint text="Check all sections first">
+          <Hint text={notSubmitted ? "Not submitted yet" : "Check all sections first"}>
             {/* У неактивной кнопки нет событий мыши: подсказку держит обёртка, до неё можно дойти клавишей Tab. */}
             <span tabIndex={0} className="rounded-md">
               <Button size="lg" disabled aria-disabled>
@@ -187,7 +214,7 @@ export type ScreeningCell = { label: string; tone: TagTone; icon: "check" | "ale
 
 export function ScreeningCard({ lines, cells }: { lines: string[]; cells: ScreeningCell[] }) {
   return (
-    <section className="grid grid-cols-[1.3fr_repeat(4,1fr)] divide-x rounded-xl border bg-card" aria-label="Screening">
+    <section className={cn("grid grid-cols-[1.3fr_repeat(4,1fr)] divide-x", CONSOLE_CARD)} aria-label="Screening">
       <div className="p-4">
         <div className="font-bold">Screening</div>
         {lines.map((l) => (
@@ -254,7 +281,7 @@ export function SectionCard({
 }) {
   const id = `section-${n}-checked`
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-4" aria-labelledby={`section-${n}`}>
+    <section className={cn("space-y-3 p-5", CONSOLE_CARD)} aria-labelledby={`section-${n}`}>
       <div className="flex items-start justify-between gap-4">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -437,7 +464,7 @@ export function DocViewer({ docs, current, onSelect }: { docs: ViewerDoc[]; curr
     setTurn(0)
   }
   return (
-    <aside className="sticky top-6 space-y-3 rounded-xl border bg-card p-4" aria-label="Documents">
+    <aside className={cn("sticky top-6 space-y-3 p-4", CONSOLE_CARD)} aria-label="Documents">
       <div className="grid grid-cols-4 gap-2">
         {docs.map((d) => (
           <button

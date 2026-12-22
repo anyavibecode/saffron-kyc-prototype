@@ -17,15 +17,17 @@ export const DESKTOP_H = 900
 export function DesktopFrame({ children }: { children: ReactNode }) {
   const [screen, setScreen] = useState<HTMLDivElement | null>(null)
   return (
-    <div className="overflow-hidden rounded-xl bg-neutral-200 shadow-2xl ring-1 ring-black/10">
-      <div className="flex h-9 items-center gap-1.5 px-3">
+    // Фон рамки и экрана — цвет панели контента консоли (#EEEEEE). Десктоп уменьшен transform, и на краях браузер
+    // смешивает экран с тем, что под ним: серый фон рамки давал линию справа. Серый — только у строки заголовка.
+    <div className="overflow-hidden rounded-xl bg-[color-mix(in_srgb,var(--brand-grey)_50%,var(--brand-white))] shadow-2xl ring-1 ring-black/10">
+      <div className="flex h-9 items-center gap-1.5 bg-neutral-200 px-3">
         <span className="size-3 rounded-full bg-neutral-400" />
         <span className="size-3 rounded-full bg-neutral-400" />
         <span className="size-3 rounded-full bg-neutral-400" />
       </div>
       <div
         ref={setScreen}
-        className="relative overflow-hidden bg-background [transform:translateZ(0)]"
+        className="relative overflow-hidden bg-[color-mix(in_srgb,var(--brand-grey)_50%,var(--brand-white))] [transform:translateZ(0)]"
         style={{ width: DESKTOP_W, height: DESKTOP_H }}
       >
         <DesktopScreenContext.Provider value={screen}>{children}</DesktopScreenContext.Provider>
