@@ -7,7 +7,7 @@ import { PrototypePanel } from "@/prototype/PrototypePanel"
 import { FitToHeight } from "@/prototype/FitToHeight"
 import { EMILY, initialEmilyData, type EmilyData } from "./data"
 import { EmilyNavContext, SCREENS, isSheet, type EmilyNav, type PageId, type ScreenId, type SheetId } from "./nav"
-import { BenChecklist, BenExit, BenHome, Code, Welcome } from "./screens-start"
+import { BenChecklist, BenExit, BenHome, Welcome } from "./screens-start"
 import { BenIDBack, BenIDChoose, BenIDFront, BenIDReview, BenSelfie } from "./screens-id"
 import { BenAddress, BenAddressReview, BenPEP, BenTax } from "./screens-data"
 import { BenReview } from "./screens-review"
@@ -134,7 +134,7 @@ function Page({ screen, sheet, onSheet }: { screen: PageId; sheet: SheetId | nul
     // Один и тот же компонент: заставка не перезапускается, панель входа выезжает поверх.
     case "Loader": return <Welcome stage="splash" />
     case "Main": return <Welcome stage="form" />
-    case "Code": return <Code />
+    case "Code": return <Welcome stage="code" />
     case "BenHome": return <BenHome />
     case "BenChecklist": return <BenChecklist />
     case "BenIDChoose": return <BenIDChoose />

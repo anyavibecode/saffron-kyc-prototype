@@ -1,7 +1,7 @@
 // Loader и Main (общий экран Welcome), Code, BenHome, BenChecklist, BenExit.
 
 import { useEffect, useRef, useState } from "react"
-import { CheckIcon, InfoIcon, LockIcon } from "lucide-react"
+import { CheckIcon, ChevronLeftIcon, InfoIcon, LockIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -12,7 +12,7 @@ import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { SaffronSplash } from "@/components/splash/SaffronSplash"
 import { PhoneSheet } from "@/components/phone/phone-sheet"
-import { HomeHeader, Screen, ScreenTitle, StatusBadge, StepTopBar, TabBar } from "@/components/mobile/blocks"
+import { HOME_CARD, HomeHeader, HomeScreen, Screen, ScreenTitle, StatusBadge, StepTopBar } from "@/components/mobile/blocks"
 import { EMILY, STEPS, TOTAL_STEPS } from "./data"
 import { useEmily } from "./nav"
 import { SAMPLES, fillOnClick } from "@/prototype/autofill"
@@ -30,9 +30,10 @@ const SPLASH_MS = 7200
 /** Высота панели входа. На столько же уезжает вверх заставка: логотип с y≈628–712 встаёт в середину «чёлки». */
 const PANEL_H = 520
 
-export function Welcome({ stage }: { stage: "splash" | "form" }) {
+// Экран кода (Code) — та же панель: узор с логотипом стоит, в панели меняется содержимое.
+export function Welcome({ stage }: { stage: "splash" | "form" | "code" }) {
   const { go } = useEmily()
-  const open = stage === "form"
+  const open = stage !== "splash"
   // Пришли сразу на вход (назад с экрана кода, прыжок из панели) — без анимации, заставка сразу в конце.
   const [instant, setInstant] = useState(open)
   const [replay, setReplay] = useState(0)
@@ -40,7 +41,7 @@ export function Welcome({ stage }: { stage: "splash" | "form" }) {
 
   useEffect(() => {
     // Вернулись со входа на заставку прыжком из панели — проиграть заново.
-    if (prevStage.current === "form" && stage === "splash") {
+    if (prevStage.current !== "splash" && stage === "splash") {
       setInstant(false)
       setReplay((n) => n + 1)
     }
@@ -70,7 +71,7 @@ export function Welcome({ stage }: { stage: "splash" | "form" }) {
         style={{ height: PANEL_H, transform: open ? "none" : "translateY(100%)" }}
         inert={!open}
       >
-        <SignInForm />
+        {stage === "code" ? <CodeForm /> : <SignInForm />}
       </div>
     </div>
   )
@@ -117,8 +118,8 @@ function SignInForm() {
   )
 }
 
-// ---------- B1 Code: код из письма ----------
-export function Code() {
+// ---------- B1 Code: код из письма, в панели входа ----------
+function CodeForm() {
   const { go, back } = useEmily()
   const [digits, setDigits] = useState(["", "", "", "", "", ""])
   const [seconds, setSeconds] = useState(42)
@@ -145,15 +146,11 @@ export function Code() {
 
   const complete = digits.every((d) => d !== "")
   return (
-    <Screen
-      header={<StepTopBar title="" onBack={back} />}
-      footer={
-        <Button size="xl" className="w-full" disabled={!complete} onClick={() => go("BenHome")}>
-          Continue
-        </Button>
-      }
-    >
-      <ScreenTitle title="Check your email" lead={<>We sent a 6-digit code to {EMILY.email}</>} />
+    <div className="flex h-full flex-col px-5 pt-3 pb-8">
+      <Button variant="ghost" size="icon" onClick={back} aria-label="Back" className="-ml-2.5 shrink-0">
+        <ChevronLeftIcon className="size-5" />
+      </Button>
+      <ScreenTitle className="mt-1 mb-6" title="Check your email" lead={<>We sent a 6-digit code to {EMILY.email}</>} />
       <div className="grid grid-cols-6 gap-2">
         {digits.map((d, i) => (
           <Input
@@ -186,10 +183,13 @@ export function Code() {
           </Button>
         )}
       </p>
-      <Button variant="link" className="mt-2 h-auto p-0" onClick={() => go("Main")}>
+      <Button variant="link" className="mt-2 h-auto self-start p-0" onClick={() => go("Main")}>
         Use a different email
       </Button>
-    </Screen>
+      <Button size="xl" className="mt-auto w-full" disabled={!complete} onClick={() => go("BenHome")}>
+        Continue
+      </Button>
+    </div>
   )
 }
 
@@ -198,10 +198,8 @@ export function BenHome() {
   const { go, data } = useEmily()
   const doneCount = data.done.length
   return (
-    <div className="flex h-full flex-col">
-      <HomeHeader initials={EMILY.initials} name={EMILY.fullName} photo={EMILY.avatar} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
-        <Card className="bg-muted/60">
+    <HomeScreen header={<HomeHeader initials={EMILY.initials} name={EMILY.fullName} photo={EMILY.avatar} />}>
+        <Card className={HOME_CARD}>
           <CardContent className="space-y-4">
             <StatusBadge tone="warning">Action needed</StatusBadge>
             <h2 className="font-serif text-2xl leading-tight font-bold">Verify yourself for {EMILY.company}</h2>
@@ -235,9 +233,7 @@ export function BenHome() {
             </Button>
           </CardContent>
         </Card>
-      </div>
-      <TabBar />
-    </div>
+    </HomeScreen>
   )
 }
 

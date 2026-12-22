@@ -1,11 +1,12 @@
 // После отправки: BenSubmitted, BenHomeDone, BenHomeActive.
 
+import { useId } from "react"
 import { CheckIcon, CircleCheckIcon, InfoIcon } from "lucide-react"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
-import { HomeHeader, Screen, ScreenTitle, StatusBadge, TabBar, Timeline } from "@/components/mobile/blocks"
+import { HOME_CARD, HomeHeader, HomeScreen, Screen, ScreenTitle, StatusBadge, Timeline } from "@/components/mobile/blocks"
 import { EMILY, formatTime } from "./data"
 import { useEmily } from "./nav"
 
@@ -45,10 +46,8 @@ export function BenSubmitted() {
 export function BenHomeDone() {
   const { data } = useEmily()
   return (
-    <div className="flex h-full flex-col">
-      <HomeHeader initials={EMILY.initials} name={EMILY.fullName} photo={EMILY.avatar} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
-        <Card className="bg-muted/60">
+    <HomeScreen header={<HomeHeader initials={EMILY.initials} name={EMILY.fullName} photo={EMILY.avatar} />}>
+        <Card className={HOME_CARD}>
           <CardContent className="space-y-4">
             <StatusBadge>In review</StatusBadge>
             <h2 className="font-serif text-2xl font-bold">Your part is done</h2>
@@ -70,9 +69,7 @@ export function BenHomeDone() {
             <p className="text-xs text-muted-foreground">Company reference {EMILY.reference}</p>
           </CardContent>
         </Card>
-      </div>
-      <TabBar />
-    </div>
+    </HomeScreen>
   )
 }
 
@@ -81,11 +78,16 @@ const HOLDINGS = [
   { name: "Global Growth Fund", meta: "Class I · 9,636.6 units", value: "USD 1,264,800", change: "+7.2%" },
   { name: "Income Fund", meta: "Class I · 7,898.6 units", value: "USD 842,200", change: "+2.9%" },
 ]
+// Цвета структуры — по порядку сегментов, проверены скриптом палитры (dataviz, светлый фон #F7F7F7):
+// светлота и насыщенность в норме; соседние различимы при дальтонизме (ΔE ≥ 20) и обычном зрении (≥ 30).
+// Бордовый #8A2F3B (брендбук), шафран, синий — холодный цвет для различимости, красно-оранжевый.
+// Шафран на светлом 2.2:1 — поэтому у каждого сегмента подпись с процентом в легенде.
+// Зелёный не берём: он занят под статус «успех».
 const ALLOCATION = [
-  { label: "Global equities", pct: 45, cls: "bg-foreground" },
-  { label: "Bonds & sukuk", pct: 30, cls: "bg-foreground/60" },
-  { label: "Private markets", pct: 15, cls: "bg-foreground/35" },
-  { label: "Cash", pct: 10, cls: "bg-foreground/15" },
+  { label: "Global equities", pct: 45, color: "#8A2F3B" },
+  { label: "Bonds & sukuk", pct: 30, color: "#F39200" },
+  { label: "Private markets", pct: 15, color: "#3F78B0" },
+  { label: "Cash", pct: 10, color: "#E94E1B" },
 ]
 // Условная кривая стоимости для мини-графика.
 const SPARK = [20, 22, 26, 24, 31, 34, 33, 40, 43, 46, 50]
@@ -95,10 +97,19 @@ function Sparkline() {
   const max = Math.max(...SPARK), min = Math.min(...SPARK)
   const pts = SPARK.map((v, i) => [(i / (SPARK.length - 1)) * w, h - ((v - min) / (max - min)) * (h - 6) - 3] as const)
   const line = pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ")
+  // Только буквы и цифры: двоеточия и «» из useId ломают ссылку url(#…) в некоторых браузерах.
+  const fillId = "spark" + useId().replace(/[^a-zA-Z0-9]/g, "")
   return (
-    <svg viewBox={`0 0 ${w} ${h}`} className="h-14 w-full" preserveAspectRatio="none" aria-hidden="true">
-      <polygon points={`0,${h} ${line} ${w},${h}`} className="fill-foreground/10" />
-      <polyline points={line} fill="none" className="stroke-foreground" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+    <svg viewBox={`0 0 ${w} ${h}`} className="h-14 w-full text-foreground" preserveAspectRatio="none" aria-hidden="true">
+      {/* Заливка — градиент сверху вниз, 14 % → 0: внизу не обрывается. Линия 60 %. */}
+      <defs>
+        <linearGradient id={fillId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="currentColor" stopOpacity="0.14" />
+          <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+        </linearGradient>
+      </defs>
+      <polygon points={`0,${h} ${line} ${w},${h}`} fill={`url(#${fillId})`} />
+      <polyline points={line} fill="none" className="stroke-foreground/60" strokeWidth="2" vectorEffect="non-scaling-stroke" />
     </svg>
   )
 }
@@ -118,19 +129,24 @@ function SectionTitle({ children, action }: { children: string; action?: string 
 
 export function BenHomeActive() {
   return (
-    <div className="flex h-full flex-col">
-      <HomeHeader initials={EMILY.initials} name={EMILY.fullName} photo={EMILY.avatar} />
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-6">
-        <div className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-brand-success">
-          <CircleCheckIcon className="size-4" /> {EMILY.company} · verified
+    <HomeScreen header={<HomeHeader initials={EMILY.initials} name={EMILY.fullName} photo={EMILY.avatar} />}>
+        {/* Строка лежит на тёмном узоре: светлый текст, зелёный там не читается. */}
+        <div className="mb-3 flex items-center gap-1.5 text-sm font-semibold text-brand-white">
+          <CircleCheckIcon className="size-4 text-brand-success-bright" strokeWidth={2.5} /> {EMILY.company} · verified
         </div>
-        <Card className="bg-muted/60">
-          <CardContent className="space-y-3">
-            <div className="text-sm text-muted-foreground">Company investment</div>
-            <div className="font-serif text-3xl font-bold">USD 2,107,000</div>
-            <div className="text-sm">
-              <span className="font-semibold text-brand-success">+USD 107,000 (+5.4%)</span>{" "}
-              <span className="text-muted-foreground">since you invested</span>
+        <Card className={HOME_CARD}>
+          <CardContent className="space-y-4">
+            {/* Подпись, сумма и прибыль — одна группа: близко друг к другу, отдельно от графика. */}
+            <div>
+              <div className="text-sm text-muted-foreground">Company investment</div>
+              <div className="mt-1.5 font-serif text-4xl leading-none font-bold">
+                {/* Валюта мельче суммы и обычным начертанием: читается вторым. */}
+                <span className="mr-1.5 text-xl font-normal">USD</span>2,107,000
+              </div>
+              <div className="mt-2 text-sm">
+                <span className="font-semibold text-brand-success">+USD 107,000 (+5.4%)</span>{" "}
+                <span className="text-muted-foreground">since you invested</span>
+              </div>
             </div>
             <Sparkline />
             <div className="flex justify-between text-xs text-muted-foreground">
@@ -166,13 +182,13 @@ export function BenHomeActive() {
         <SectionTitle>What your money is in</SectionTitle>
         <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full">
           {ALLOCATION.map((a) => (
-            <span key={a.label} className={a.cls} style={{ width: `${a.pct}%` }} />
+            <span key={a.label} style={{ width: `${a.pct}%`, backgroundColor: a.color }} />
           ))}
         </div>
         <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-muted-foreground">
           {ALLOCATION.map((a) => (
             <span key={a.label} className="flex items-center gap-1.5">
-              <span className={`size-2.5 rounded-sm ${a.cls}`} />
+              <span className="size-2.5 rounded-sm" style={{ backgroundColor: a.color }} />
               {a.label} {a.pct}%
             </span>
           ))}
@@ -186,8 +202,6 @@ export function BenHomeActive() {
           </div>
           <div className="font-semibold">USD 2,000,000</div>
         </div>
-      </div>
-      <TabBar />
-    </div>
+    </HomeScreen>
   )
 }

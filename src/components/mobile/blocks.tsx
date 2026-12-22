@@ -24,6 +24,7 @@ import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Spinner } from "@/components/ui/spinner"
+import { SaffronSplash } from "@/components/splash/SaffronSplash"
 
 /** Каркас экрана: шапка, прокручиваемое тело, нижняя панель с кнопками. */
 export function Screen({
@@ -243,20 +244,21 @@ export function Timeline({ items }: { items: { title: string; desc: string; stat
   return (
     <ol className="space-y-0">
       {items.map((it, i) => (
-        <li key={it.title} className="relative flex gap-3 pb-4 last:pb-0">
-          {i < items.length - 1 && <span className="absolute top-5 bottom-0 left-[9px] w-px bg-border" />}
+        <li key={it.title} className="relative flex gap-3.5 pb-4 last:pb-0">
+          {/* Отметки 26 px (были 19): бордовые на тёмной карточке мелкими почти не видны. Линия — по центру отметки. */}
+          {i < items.length - 1 && <span className="absolute top-[26px] bottom-0 left-[12.5px] w-px bg-border" />}
           <span
             className={cn(
-              "relative z-10 mt-0.5 flex size-[19px] shrink-0 items-center justify-center rounded-full border-2",
+              "relative z-10 flex size-[26px] shrink-0 items-center justify-center rounded-full border-2",
               it.state === "done" && "border-primary bg-primary text-primary-foreground",
               it.state === "current" && "border-primary bg-background",
               it.state === "todo" && "border-border bg-background",
             )}
           >
-            {it.state === "done" && <CheckIcon className="size-3" />}
-            {it.state === "current" && <span className="size-2 rounded-full bg-primary" />}
+            {it.state === "done" && <CheckIcon className="size-4" strokeWidth={2.5} />}
+            {it.state === "current" && <span className="size-3 rounded-full bg-primary" />}
           </span>
-          <div className="leading-snug">
+          <div className="pt-[3px] leading-snug">
             <div className={cn("text-sm font-semibold", it.state === "todo" && "text-muted-foreground")}>{it.title}</div>
             <div className="text-xs text-muted-foreground">{it.desc}</div>
           </div>
@@ -266,16 +268,50 @@ export function Timeline({ items }: { items: { title: string; desc: string; stat
   )
 }
 
-/** Приветствие на главной. */
+/**
+ * Каркас главных экранов (экраны для просмотра, без ввода данных).
+ * Сверху — узор заставки Saffron, он сходит в фон экрана; на нём приветствие и серая карточка.
+ * Узор прокручивается вместе с содержимым. Нижнее меню — как было.
+ * Экраны флоу (ввод данных, «You're done») остаются на светлом фоне — так главные отличаются от флоу.
+ */
+export function HomeScreen({ header, children }: { header: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex h-full flex-col">
+      <div className="relative min-h-0 flex-1 overflow-y-auto">
+        <HomeBackdrop />
+        <div className="relative">{header}</div>
+        <div className="relative px-5 pb-6">{children}</div>
+      </div>
+      <TabBar />
+    </div>
+  )
+}
+
+/** Узор под шапкой: тёмный до 140 px, к 380 px сходит в фон. Итерация 1 — в светлый фон. */
+function HomeBackdrop() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-x-0 top-0 h-[380px] [mask-image:linear-gradient(to_bottom,black_140px,transparent)]"
+    >
+      <SaffronSplash wordmark={false} className="ss-static" />
+    </div>
+  )
+}
+
+/** Карточка главной поверх узора: одна и та же на всех главных экранах. Тёмная, цвета внутри — инверсия (.surface-wine в brand.css). */
+export const HOME_CARD = "surface-wine home-card border-0 bg-card"
+
+/** Приветствие на главной, светлым текстом поверх узора. */
 export function HomeHeader({ initials, name, photo }: { initials: string; name: string; photo?: string }) {
   return (
-    <div className="flex shrink-0 items-center gap-3 px-5 pt-14 pb-4">
+    <div className="flex shrink-0 items-center gap-3 px-5 pt-14 pb-5 text-brand-white">
       <Avatar className="size-12">
         {photo && <AvatarImage src={photo} alt="" />}
         <AvatarFallback>{initials}</AvatarFallback>
       </Avatar>
       <div className="leading-tight">
-        <div className="text-sm text-muted-foreground">Good afternoon</div>
+        <div className="text-sm text-brand-white/75">Good afternoon</div>
         <div className="text-lg font-semibold">{name}</div>
       </div>
     </div>
