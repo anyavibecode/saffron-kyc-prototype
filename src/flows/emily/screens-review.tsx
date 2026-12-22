@@ -3,15 +3,13 @@
 // Фото документов в шторке не переснять — для них ссылка «Retake photo» на шаг съёмки.
 
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { CheckIcon, ChevronRightIcon, EraserIcon, FileIcon, PencilIcon } from "lucide-react"
+import { CheckIcon, PencilIcon } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Checkbox } from "@/components/ui/checkbox"
-import { Label } from "@/components/ui/label"
 import { Separator } from "@/components/ui/separator"
 import { PhoneSheet } from "@/components/phone/phone-sheet"
-import { DetailsCard, KeyValue, Screen, ScreenTitle } from "@/components/mobile/blocks"
+import { DetailsCard, FileLink, KeyValue, Screen, ScreenTitle, SimpleCard } from "@/components/mobile/blocks"
+import { Declarations, ReviewRows, ReviewSheetBody, SignaturePad } from "@/components/mobile/kyc"
 import { ADDRESS_ROWS, EMILY, LICENSE_ROWS, formatSsnMasked, formatToday, pepValid, signedFields, type Address, type EmilyData, type License } from "./data"
 import { useEmily, type SheetId } from "./nav"
 import { useStepBar } from "./screens-id"
@@ -47,160 +45,34 @@ export function BenReview({ sheet, onSheet }: { sheet: SheetId | null; onSheet: 
       }
     >
       <ScreenTitle title="Review and sign" />
-      <Card className="py-2">
-        <CardContent className="px-4">
-          {rows.map((r, i) => (
-            <div key={r.id}>
-              {i > 0 && <Separator />}
-              <button type="button" onClick={() => onSheet(r.id)} className="flex w-full items-center gap-3 py-3.5 text-left">
-                <span className="flex-1">
-                  <span className="block font-semibold">{r.title}</span>
-                  <span className="block text-sm text-muted-foreground">{r.value}</span>
-                </span>
-                <ChevronRightIcon className="size-4 text-muted-foreground" />
-              </button>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      <ReviewRows rows={rows} onOpen={onSheet} />
 
-      <h2 className="mt-6 mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">Declarations</h2>
-      <div className="space-y-4">
-        {declarations.map((text, i) => (
-          <div key={text} className="flex items-start gap-3">
-            <Checkbox
-              id={`decl-${i}`}
-              className="mt-0.5"
-              checked={data.declarations[i]}
-              onCheckedChange={(c) =>
-                update((d) => {
-                  const next = [...d.declarations] as EmilyData["declarations"]
-                  next[i] = c === true
-                  return { declarations: next }
-                })
-              }
-            />
-            <Label htmlFor={`decl-${i}`} className="leading-snug font-normal">
-              {text}
-            </Label>
-          </div>
-        ))}
-      </div>
+      <Declarations
+        items={declarations}
+        values={data.declarations}
+        onChange={(i, checked) =>
+          update((d) => {
+            const next = [...d.declarations] as EmilyData["declarations"]
+            next[i] = checked
+            return { declarations: next }
+          })
+        }
+      />
 
       <div className="mt-6 mb-2 text-sm font-semibold">Sign with your finger</div>
-      <SignaturePad signature={data.signature} onChange={(s) => update({ signature: s, signatureReset: false })} />
+      <SignaturePad
+        signature={data.signature}
+        onChange={(s) => update({ signature: s, signatureReset: false })}
+        signer={EMILY.fullName}
+        caption={EMILY.fullName}
+        date={formatToday()}
+      />
       {data.signatureReset && !data.signature && (
         <p role="status" className="mt-2 text-sm text-brand-error">Your details changed. Please sign again.</p>
       )}
 
       <ReviewSheets sheet={sheet} onSheet={onSheet} />
     </Screen>
-  )
-}
-
-// ---------- Подпись пальцем ----------
-// Картинка подписи хранится в данных флоу: при возврате на экран холст рисует её заново.
-function SignaturePad({ signature, onChange }: { signature: string | null; onChange: (s: string | null) => void }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const drawing = useRef(false)
-
-  // Подготовка холста и восстановление сохранённой подписи — один раз при появлении.
-  useEffect(() => {
-    const c = canvas.current
-    if (!c) return
-    const ratio = window.devicePixelRatio || 1
-    c.width = c.offsetWidth * ratio
-    c.height = c.offsetHeight * ratio
-    const ctx = c.getContext("2d")
-    if (!ctx) return
-    ctx.scale(ratio, ratio)
-    ctx.lineWidth = 2
-    ctx.lineCap = "round"
-    ctx.lineJoin = "round"
-    ctx.strokeStyle = getComputedStyle(c).color
-    if (signature) {
-      const img = new Image()
-      img.onload = () => ctx.drawImage(img, 0, 0, c.offsetWidth, c.offsetHeight)
-      img.src = signature
-    }
-    // Только при появлении: дальше холст рисуется руками, а не из данных.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  // Подпись сбросили снаружи (поменяли данные в шторке) — чистим холст.
-  useEffect(() => {
-    const c = canvas.current
-    if (!signature && c) c.getContext("2d")?.clearRect(0, 0, c.width, c.height)
-  }, [signature])
-
-  const point = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const r = e.currentTarget.getBoundingClientRect()
-    // Телефон может быть уменьшен под окно: переводим координаты экрана в координаты холста.
-    const k = e.currentTarget.offsetWidth / r.width
-    return [(e.clientX - r.left) * k, (e.clientY - r.top) * k] as const
-  }
-
-  const save = () => {
-    if (canvas.current) onChange(canvas.current.toDataURL("image/png"))
-  }
-
-  const clear = () => {
-    const c = canvas.current
-    c?.getContext("2d")?.clearRect(0, 0, c.width, c.height)
-    onChange(null)
-  }
-
-  return (
-    <div className="relative rounded-xl border bg-muted/50">
-      <canvas
-        ref={canvas}
-        className="block h-28 w-full touch-none text-foreground"
-        onPointerDown={(e) => {
-          if (!signature) {
-            // Прототип: первый клик по пустому полю ставит готовую подпись.
-            const c = e.currentTarget
-            const ctx = c.getContext("2d")
-            if (ctx) {
-              ctx.save()
-              ctx.fillStyle = getComputedStyle(c).color
-              ctx.font = `italic 38px "Snell Roundhand", "Brush Script MT", "Segoe Script", cursive`
-              ctx.textBaseline = "alphabetic"
-              ctx.fillText(EMILY.fullName, 24, c.offsetHeight - 26)
-              ctx.restore()
-            }
-            save()
-            return
-          }
-          drawing.current = true
-          e.currentTarget.setPointerCapture(e.pointerId)
-          const ctx = e.currentTarget.getContext("2d")
-          const [x, y] = point(e)
-          ctx?.beginPath()
-          ctx?.moveTo(x, y)
-        }}
-        onPointerMove={(e) => {
-          if (!drawing.current) return
-          const ctx = e.currentTarget.getContext("2d")
-          const [x, y] = point(e)
-          ctx?.lineTo(x, y)
-          ctx?.stroke()
-        }}
-        onPointerUp={() => {
-          if (drawing.current) save()
-          drawing.current = false
-        }}
-      />
-      <div className="mx-3 border-t border-foreground/40" />
-      <div className="flex items-center justify-between px-3 py-2 text-xs text-muted-foreground">
-        <span>{EMILY.fullName}</span>
-        <span>{formatToday()}</span>
-      </div>
-      {signature && (
-        <Button variant="ghost" size="icon-sm" className="absolute top-1.5 right-1.5" onClick={clear} aria-label="Clear signature">
-          <EraserIcon />
-        </Button>
-      )}
-    </div>
   )
 }
 
@@ -220,40 +92,17 @@ function SheetBody({
   children: ReactNode
 }) {
   return (
-    <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-2 pb-8">
-      <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-serif text-2xl font-bold">{title}</h2>
+    <ReviewSheetBody
+      title={title}
+      action={
         <Button variant="ghost" size="sm" onClick={onToggle} disabled={editing && !canFinish}>
           {editing ? <CheckIcon /> : <PencilIcon />}
           {editing ? "Done" : "Edit"}
         </Button>
-      </div>
-      <div className="space-y-4">{children}</div>
-    </div>
-  )
-}
-
-function FileLink({ name, desc }: { name: string; desc: string }) {
-  return (
-    <a href="#" onClick={(e) => e.preventDefault()} className="flex items-start gap-3 py-3">
-      <FileIcon className="mt-0.5 size-4 text-muted-foreground" />
-      <span>
-        <span className="block text-sm font-medium underline underline-offset-2">{name}</span>
-        <span className="block text-xs text-muted-foreground">{desc}</span>
-      </span>
-    </a>
-  )
-}
-
-function SimpleCard({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  return (
-    <Card className="gap-0 py-4">
-      <CardHeader className="px-4">
-        <CardTitle className="text-sm">{title}</CardTitle>
-        {action && <CardAction>{action}</CardAction>}
-      </CardHeader>
-      <CardContent className="px-4">{children}</CardContent>
-    </Card>
+      }
+    >
+      {children}
+    </ReviewSheetBody>
   )
 }
 

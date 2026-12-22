@@ -1,11 +1,9 @@
 // Шаг 1 «Photo ID» и шаг 2 «Selfie»: BenIDChoose, BenIDFront, BenIDBack, BenIDReview, BenSelfie.
 
-import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Spinner } from "@/components/ui/spinner"
-import { useLater } from "@/hooks/use-later"
-import { DetailsCard, DocOptions, DocThumb, Screen, ScreenTitle, ShutterButton, StepTopBar, UploadBox } from "@/components/mobile/blocks"
+import { DetailsCard, DocOptions, DocThumb, Screen, ScreenTitle, StepTopBar, UploadBox } from "@/components/mobile/blocks"
+import { DocCamera, SelfieCamera } from "@/components/mobile/camera"
 import { EMILY, LICENSE_ROWS, TOTAL_STEPS, type License } from "./data"
 import { useEmily } from "./nav"
 
@@ -64,39 +62,7 @@ function CameraScreen({
 }) {
   const { go } = useEmily()
   const bar = useStepBar("Driver's license", 1, "Identity", true)
-  const [flash, setFlash] = useState(false)
-  const later = useLater()
-  return (
-    <Screen header={bar} dark className="flex flex-col">
-      <h1 className="mt-4 text-center font-serif text-xl leading-snug font-bold">{heading}</h1>
-      <div className="relative mx-auto mt-auto aspect-[856/540] w-full overflow-hidden rounded-2xl border-2 border-white">
-        <img src={image} alt="" className="absolute inset-0 size-full object-cover opacity-40 blur-[1px]" />
-        <div className="absolute inset-x-3 bottom-3 rounded-md bg-white/15 py-1 text-center font-mono text-xs text-white/80">
-          {label}
-        </div>
-        {flash && <div className="absolute inset-0 animate-out bg-white fade-out-0 duration-300" />}
-      </div>
-      <div className="mt-auto flex flex-col items-center gap-4 pt-6">
-        <div className="flex gap-2">
-          {["Good light", "No glare", "All 4 corners"].map((h) => (
-            <Badge key={h} variant="secondary" className="bg-white/10 text-white">
-              {h}
-            </Badge>
-          ))}
-        </div>
-        <ShutterButton
-          aria-label="Take photo"
-          onClick={() => {
-            setFlash(true)
-            later(onShoot, 300)
-          }}
-        />
-        <Button variant="link" className="text-white" onClick={() => go("BenIDChoose")}>
-          Upload a file instead
-        </Button>
-      </div>
-    </Screen>
-  )
+  return <DocCamera bar={bar} heading={heading} label={label} image={image} onShoot={onShoot} onUpload={() => go("BenIDChoose")} />
 }
 
 export function BenIDFront() {
@@ -166,48 +132,25 @@ export function BenIDReview() {
 }
 
 // ---------- B8 BenSelfie ----------
-/** «Изображение с камеры»: фото Emily в овале. */
-function SelfiePreview() {
-  return <img src={EMILY.selfie} alt="" className="absolute inset-0 size-full object-cover" draggable={false} />
-}
-
 export function BenSelfie() {
   const { next, complete } = useEmily()
   const bar = useStepBar("Selfie", 2, "Identity", true)
-  const [busy, setBusy] = useState(false)
-  const later = useLater()
   return (
-    <Screen header={bar} dark className="flex flex-col items-center">
-      <h1 className="mt-4 text-center font-serif text-xl font-bold">Fit your face in the oval</h1>
-      <div
-        className={`relative mt-10 h-[340px] w-[250px] overflow-hidden rounded-[50%] border-4 transition-colors ${
-          busy ? "animate-pulse border-brand-saffron" : "border-white/90"
-        }`}
-      >
-        <SelfiePreview />
-        {busy && (
-          <div className="absolute inset-x-0 bottom-10 flex items-center justify-center gap-2 text-sm font-medium">
-            <Spinner className="size-4" /> Checking…
-          </div>
-        )}
-      </div>
-      <p className="mt-8 text-center text-[15px] text-white/80">
-        We compare it with your license photo.
-        <br />
-        Remove hats and sunglasses.
-      </p>
-      <ShutterButton
-        aria-label="Take selfie"
-        disabled={busy}
-        onClick={() => {
-          setBusy(true)
-          later(() => {
-            complete(2)
-            next("BenAddress")
-          }, 1400)
-        }}
-        className="mt-auto"
-      />
-    </Screen>
+    <SelfieCamera
+      bar={bar}
+      // «Изображение с камеры»: фото Emily в овале.
+      photo={EMILY.selfie}
+      hint={
+        <>
+          We compare it with your license photo.
+          <br />
+          Remove hats and sunglasses.
+        </>
+      }
+      onDone={() => {
+        complete(2)
+        next("BenAddress")
+      }}
+    />
   )
 }

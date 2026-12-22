@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { usePrototypeStore } from "@/prototype/store"
+import { useCompanyCase } from "@/prototype/company"
 import { PhoneFrame } from "@/components/phone/phone-frame"
 import { PrototypePanel } from "@/prototype/PrototypePanel"
 import { FitToHeight } from "@/prototype/FitToHeight"
@@ -27,6 +28,8 @@ export function EmilyFlow() {
   const screen = stack[stack.length - 1] ?? "Loader"
   const submission = store.submissions.find((s) => s.from === "emily" && s.reference === EMILY.reference)
   const approved = submission?.status === "approved"
+  // Компанию одобряют, когда отправлена заявка компании (James) и прошли все владельцы.
+  const company = useCompanyCase(EMILY.reference)
 
   const go = useCallback((id: ScreenId) => {
     if (id === "BenExit") {
@@ -121,7 +124,7 @@ export function EmilyFlow() {
           current={current}
           onJump={(id) => go(id as ScreenId)}
           approveLabel={`Officer approves ${EMILY.company}`}
-          canApprove={submission?.status === "in_review"}
+          canApprove={company.canApprove}
           onApprove={() => store.approve(EMILY.reference)}
         />
       </div>

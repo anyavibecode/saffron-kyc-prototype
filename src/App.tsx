@@ -2,14 +2,20 @@
 // Действия одного персонажа видны другим через общее хранилище (src/prototype/store.tsx).
 
 import { useState } from "react"
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
+import { ArrowUpRightIcon } from "lucide-react"
+import { SaffronLogo } from "@/components/brand/SaffronLogo"
+import { Separator } from "@/components/ui/separator"
 import { DesktopFrame } from "@/components/desktop/desktop-frame"
 import { PhoneFrame } from "@/components/phone/phone-frame"
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty"
 import { FitToHeight } from "@/prototype/FitToHeight"
 import { PERSONAS, type PersonaId } from "@/prototype/personas"
+import { PersonaChips } from "@/prototype/PersonaChips"
 import { PrototypeStoreProvider, usePrototypeStore } from "@/prototype/store"
 import { EmilyFlow } from "@/flows/emily/EmilyFlow"
+import { JamesFlow } from "@/flows/james/JamesFlow"
+import { LaylaFlow } from "@/flows/layla/LaylaFlow"
+import { OfficerFlow } from "@/flows/officer/OfficerFlow"
 
 export default function App() {
   return (
@@ -26,38 +32,35 @@ function Shell() {
 
   return (
     <div className="flex h-svh flex-col bg-muted/50">
-      <header className="flex shrink-0 items-center gap-6 border-b bg-background px-6 py-3">
-        <div className="leading-tight">
-          <div className="font-semibold">Saffron Capital</div>
-          <div className="text-xs text-muted-foreground">KYC prototype</div>
+      {/* Шапка: слева логотип и «Prototype», по центру чипсы персонажей, справа ссылка на Style Guide.
+          Style Guide открывается в новой вкладке: прототип здесь остаётся на своём экране. */}
+      <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-6 border-b bg-background px-6 py-3">
+        <div className="flex items-center gap-3">
+          <SaffronLogo />
+          <Separator orientation="vertical" className="data-[orientation=vertical]:h-8" />
+          <span className="text-sm text-muted-foreground">Prototype</span>
         </div>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          spacing={2}
-          value={persona}
-          onValueChange={(v) => v && setPersona(v as PersonaId)}
-          aria-label="Persona"
+        <PersonaChips value={persona} onChange={setPersona} />
+        <a
+          href="/style-guide.html"
+          target="_blank"
+          rel="noopener"
+          className="inline-flex items-center gap-1 justify-self-end text-sm font-medium underline-offset-4 hover:underline"
         >
-          {PERSONAS.map((p) => (
-            <ToggleGroupItem
-              key={p.id}
-              value={p.id}
-              disabled={!p.ready}
-              className="h-auto flex-col items-start gap-0 rounded-full px-4 py-1.5 text-left"
-            >
-              <span className="text-sm font-semibold">{p.name}</span>
-              <span className="text-xs font-normal text-muted-foreground">
-                {p.role} · {p.place}
-              </span>
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+          Style Guide
+          <ArrowUpRightIcon className="size-4" />
+        </a>
       </header>
 
       <main className="min-h-0 flex-1 p-6">
         {persona === "emily" ? (
           <EmilyFlow key={resetKey} />
+        ) : persona === "james" ? (
+          <JamesFlow key={resetKey} />
+        ) : persona === "layla" ? (
+          <LaylaFlow key={resetKey} />
+        ) : persona === "officer" ? (
+          <OfficerFlow key={resetKey} />
         ) : (
           // Флоу ещё не собран: пустое устройство.
           <div className="flex h-full justify-center">

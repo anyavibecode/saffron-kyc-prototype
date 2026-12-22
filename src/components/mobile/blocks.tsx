@@ -5,9 +5,11 @@ import { useState, type ComponentProps, type ReactNode } from "react"
 import {
   CheckIcon,
   ChevronLeftIcon,
+  FileIcon,
   FileTextIcon,
   FolderIcon,
   HouseIcon,
+  LockIcon,
   PencilIcon,
   UploadIcon,
   UserIcon,
@@ -20,6 +22,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Input } from "@/components/ui/input"
 import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
@@ -208,7 +211,16 @@ export function DocOptions({ options }: { options: { title: string; desc: string
 }
 
 /** Загрузка файла. В прототипе файл не выбирается: короткая имитация чтения документа. */
-export function UploadBox({ onDone }: { onDone: () => void }) {
+export function UploadBox({
+  onDone,
+  caption = "All pages, up to 10 MB",
+  className,
+}: {
+  onDone: () => void
+  /** Подпись под «Upload PDF or photo»: у каждого шага своя, по вайрфрейму. */
+  caption?: string
+  className?: string
+}) {
   const [busy, setBusy] = useState(false)
   const later = useLater()
   return (
@@ -219,11 +231,14 @@ export function UploadBox({ onDone }: { onDone: () => void }) {
         setBusy(true)
         later(onDone, 1200)
       }}
-      className="mt-5 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50"
+      className={cn(
+        "mt-5 flex w-full flex-col items-center gap-2 rounded-xl border border-dashed px-4 py-8 text-center transition-colors outline-none hover:bg-accent focus-visible:ring-[3px] focus-visible:ring-ring/50",
+        className,
+      )}
     >
       {busy ? <Spinner className="size-5" /> : <UploadIcon className="size-5" />}
       <span className="font-semibold">{busy ? "Reading your document…" : "Upload PDF or photo"}</span>
-      <span className="text-xs text-muted-foreground">All pages, up to 10 MB</span>
+      <span className="text-xs text-muted-foreground">{caption}</span>
     </button>
   )
 }
@@ -240,7 +255,12 @@ export function DocThumb({ src, alt }: { src: string; alt: string }) {
 export type TimelineState = "done" | "current" | "todo"
 
 /** Вертикальная шкала этапов: пройдено, сейчас, впереди. */
-export function Timeline({ items }: { items: { title: string; desc: string; state: TimelineState }[] }) {
+export function Timeline({
+  items,
+}: {
+  /** children — то, что стоит под этапом (например, список владельцев у James). */
+  items: { title: string; desc: string; state: TimelineState; children?: ReactNode }[]
+}) {
   return (
     <ol className="space-y-0">
       {items.map((it, i) => (
@@ -258,9 +278,10 @@ export function Timeline({ items }: { items: { title: string; desc: string; stat
             {it.state === "done" && <CheckIcon className="size-4" strokeWidth={2.5} />}
             {it.state === "current" && <span className="size-3 rounded-full bg-primary" />}
           </span>
-          <div className="pt-[3px] leading-snug">
+          <div className="min-w-0 flex-1 pt-[3px] leading-snug">
             <div className={cn("text-sm font-semibold", it.state === "todo" && "text-muted-foreground")}>{it.title}</div>
             <div className="text-xs text-muted-foreground">{it.desc}</div>
+            {it.children}
           </div>
         </li>
       ))}
@@ -372,5 +393,127 @@ export function ShutterButton({ className, ...props }: ComponentProps<"button">)
     >
       <span className="size-full rounded-full bg-white transition-transform group-active:scale-90" />
     </button>
+  )
+}
+
+/** Карточка с заголовком и необязательным действием справа (шторки проверки). */
+export function SimpleCard({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
+  return (
+    <Card className="gap-0 py-4">
+      <CardHeader className="px-4">
+        <CardTitle className="text-sm">{title}</CardTitle>
+        {action && <CardAction>{action}</CardAction>}
+      </CardHeader>
+      <CardContent className="px-4">{children}</CardContent>
+    </Card>
+  )
+}
+
+/** Имя файла ссылкой (цвет ссылки, подчёркнуто): в шторках проверки файл открывается для просмотра. */
+export function FileLink({ name, desc }: { name: string; desc: string }) {
+  return (
+    <a href="#" onClick={(e) => e.preventDefault()} className="flex items-start gap-3 py-3">
+      <FileIcon className="mt-0.5 size-4 text-muted-foreground" />
+      <span>
+        <span className="block text-sm font-medium underline underline-offset-2">{name}</span>
+        <span className="block text-xs text-muted-foreground">{desc}</span>
+      </span>
+    </a>
+  )
+}
+
+/**
+ * Строка файла на шаге загрузки: значок, название, «файл · страницы», справа ✕ или «Needed».
+ * state: done — документ узнан (зелёная галочка); file — просто файл (значок файла); needed — документа ещё нет.
+ */
+export function FileRow({
+  title,
+  meta,
+  state,
+  onRemove,
+}: {
+  title: string
+  meta: string
+  state: "done" | "file" | "needed"
+  onRemove?: () => void
+}) {
+  return (
+    <div className="flex items-center gap-3 rounded-xl border px-4 py-3">
+      {state === "done" && (
+        <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-brand-success/10 text-brand-success">
+          <CheckIcon className="size-3.5" strokeWidth={2.5} />
+        </span>
+      )}
+      {state === "file" && <FileIcon className="size-5 shrink-0 text-muted-foreground" />}
+      {state === "needed" && <UploadIcon className="size-5 shrink-0 text-muted-foreground" />}
+      <div className="min-w-0 flex-1 leading-snug">
+        <div className="font-medium">{title}</div>
+        <div className="text-xs text-muted-foreground">{meta}</div>
+      </div>
+      {state === "needed" ? (
+        <StatusBadge tone="warning">Needed</StatusBadge>
+      ) : (
+        onRemove && (
+          <Button variant="ghost" size="icon-sm" onClick={onRemove} aria-label={`Remove ${title}`}>
+            <XIcon />
+          </Button>
+        )
+      )}
+    </div>
+  )
+}
+
+/** Выбор одного варианта карточками: название и пояснение. Выбранная карточка — с рамкой цвета primary. */
+export function RadioCards<V extends string>({
+  name,
+  value,
+  onChange,
+  options,
+}: {
+  name: string
+  value: V
+  onChange: (v: V) => void
+  /** desc — пояснение под названием, если есть. */
+  options: readonly { value: V; title: string; desc?: string }[]
+}) {
+  return (
+    <RadioGroup value={value} onValueChange={(v) => onChange(v as V)} aria-label={name} className="gap-2">
+      {options.map((o) => (
+        <label
+          key={o.value}
+          className={cn(
+            "flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3.5 transition-colors",
+            value === o.value ? "border-primary ring-1 ring-primary" : "hover:bg-accent",
+          )}
+        >
+          <RadioGroupItem value={o.value} className="mt-0.5" />
+          <span className="leading-snug">
+            <span className="block font-medium">{o.title}</span>
+            {o.desc && <span className="block text-sm text-muted-foreground">{o.desc}</span>}
+          </span>
+        </label>
+      ))}
+    </RadioGroup>
+  )
+}
+
+/** «After verification»: разделы, которые откроются после проверки, — с замком, приглушённо. */
+export function LockedSection({ items }: { items: readonly { title: string; desc: string }[] }) {
+  return (
+    <div>
+      <h2 className="mt-6 mb-1 text-xs font-semibold tracking-wider text-muted-foreground uppercase">After verification</h2>
+      {items.map((it, i) => (
+        <div key={it.title}>
+          {i > 0 && <Separator />}
+          <div className="flex items-start gap-3 py-3 text-muted-foreground">
+            <LockIcon className="mt-0.5 size-4 shrink-0" />
+            <div className="leading-snug">
+              <div className="font-medium">{it.title}</div>
+              <div className="text-xs">{it.desc}</div>
+            </div>
+          </div>
+        </div>
+      ))}
+    </div>
   )
 }

@@ -15,6 +15,9 @@ const VITE_PORT = 5173
 // Папка src/ — для псевдонимов ниже.
 const SRC = fileURLToPath(new URL('./src', import.meta.url))
 
+// Две страницы: прототип (index.html) и Style Guide (style-guide.html).
+const page = (name: string) => fileURLToPath(new URL(`./${name}`, import.meta.url))
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -28,6 +31,14 @@ export default defineConfig({
       { find: '@/registry/new-york-v4/hooks', replacement: `${SRC}/hooks` },
       { find: '@', replacement: SRC },
     ],
+  },
+  build: {
+    rolldownOptions: {
+      input: {
+        main: page('index.html'),
+        styleGuide: page('style-guide.html'),
+      },
+    },
   },
   server: {
     host: VITE_HOST,

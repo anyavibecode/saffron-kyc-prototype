@@ -1,0 +1,783 @@
+{
+  "meta": {
+    "version": "1.0",
+    "updated": "2026-12-22",
+    "fund": "Saffron Capital (fictional)",
+    "note": "All people, companies, numbers and documents are fictional. Single source of truth for the KYC app and the officer console. Values match the wireframes and the three handoff packs.",
+    "today_in_scenario": "2026-12-21",
+    "date_format": "ISO 8601 in data; show as '14 Mar 1988' in the UI"
+  },
+  "applications": [
+    {
+      "reference": "KYC-2026-04812",
+      "type": "individual",
+      "jurisdiction": "Abu Dhabi, UAE",
+      "applicant": "layla",
+      "status": "new",
+      "submitted_at": "2026-12-21T15:20:00+04:00",
+      "sla": "1–2 business days",
+      "timeline": [
+        {
+          "step": "submitted",
+          "at": "2026-12-21T15:20:00+04:00",
+          "done": true
+        },
+        {
+          "step": "compliance_review",
+          "done": false,
+          "current": true
+        },
+        {
+          "step": "approved",
+          "done": false
+        }
+      ],
+      "after_approval": {
+        "invested_usd": 250000,
+        "subscription_date": "2027-01-12",
+        "value_usd": 263400,
+        "value_as_of": "2027-06-30",
+        "holdings": [
+          {
+            "fund": "Global Growth Fund",
+            "class": "A",
+            "units": 1204.6,
+            "value_usd": 158100,
+            "return_pct": 7.2
+          },
+          {
+            "fund": "Income Fund",
+            "class": "A",
+            "units": 987.3,
+            "value_usd": 105300,
+            "return_pct": 2.9
+          }
+        ]
+      },
+      "officer_status_note": "Officer-side status. Becomes in_review when the officer opens the application. The app keeps showing \"Compliance review\" to the client."
+    },
+    {
+      "reference": "KYC-2026-05177",
+      "type": "company",
+      "jurisdiction": "New York, USA",
+      "company": "hudson_ridge",
+      "representative": "james",
+      "beneficial_owners": [
+        "emily",
+        "michael"
+      ],
+      "status": "new",
+      "sla": "2–3 business days",
+      "status_history": [
+        {
+          "status": "app_only:waiting_for_owners",
+          "from": "2026-12-21T16:05:00-05:00",
+          "note": "Shown only in the app (James's home screen). The application is not in the officer queue yet"
+        },
+        {
+          "status": "new",
+          "from": "2026-12-22T10:40:00-05:00",
+          "note": "Emily verified, last owner. The application enters the officer queue"
+        },
+        {
+          "status": "in_review",
+          "note": "when the officer opens it"
+        },
+        {
+          "status": "approved",
+          "note": "after the officer approves"
+        }
+      ],
+      "after_approval": {
+        "invested_usd": 2000000,
+        "subscription_date": "2027-01-12",
+        "value_usd": 2107000,
+        "value_as_of": "2027-06-30",
+        "holdings": [
+          {
+            "fund": "Global Growth Fund",
+            "class": "I",
+            "units": 9636.6,
+            "value_usd": 1264800,
+            "return_pct": 7.2
+          },
+          {
+            "fund": "Income Fund",
+            "class": "I",
+            "units": 7898.6,
+            "value_usd": 842200,
+            "return_pct": 2.9
+          }
+        ]
+      },
+      "representative_submitted_at": "2026-12-21T16:05:00-05:00",
+      "submitted_at": "2026-12-22T10:40:00-05:00"
+    }
+  ],
+  "fund_allocation": [
+    {
+      "asset": "Global equities",
+      "pct": 45
+    },
+    {
+      "asset": "Bonds & sukuk",
+      "pct": 30
+    },
+    {
+      "asset": "Private markets",
+      "pct": 15
+    },
+    {
+      "asset": "Cash",
+      "pct": 10
+    }
+  ],
+  "persons": {
+    "layla": {
+      "role": "individual_investor",
+      "full_name": "Layla Ahmed Al Mansoori",
+      "full_name_ar": "ليلى أحمد المنصوري",
+      "short_name": "Layla Al Mansoori",
+      "initials": "LA",
+      "sign_in": "UAE PASS",
+      "uae_pass_login": "2026-12-21T15:37:00+04:00",
+      "passport": {
+        "surname": "AL MANSOORI",
+        "given_names": "LAYLA AHMED",
+        "number": "U12345678",
+        "country_code": "ARE",
+        "nationality": "United Arab Emirates",
+        "date_of_birth": "1988-03-14",
+        "sex": "F",
+        "place_of_birth": "Abu Dhabi",
+        "date_of_issue": "2022-05-02",
+        "date_of_expiry": "2032-05-01",
+        "issuing_authority": "Abu Dhabi",
+        "source": "MRZ",
+        "mrz": [
+          "P<AREAL<MANSOORI<<LAYLA<AHMED<<<<<<<<<<<<<<<",
+          "U123456784ARE8803148F3205013<<<<<<<<<<<<<<"
+        ]
+      },
+      "emirates_id": {
+        "id_number": "784-1988-1234567-1",
+        "id_number_masked": "784-1988-•••••••-1",
+        "card_number": "123456789",
+        "name": "Layla Ahmed Al Mansoori",
+        "nationality": "United Arab Emirates",
+        "date_of_birth": "1988-03-14",
+        "sex": "F",
+        "issue_date": "2024-01-10",
+        "expiry_date": "2029-01-09",
+        "occupation": "Investment Manager",
+        "employer": "Falcon Capital LLC",
+        "issuing_place": "Abu Dhabi",
+        "source": "UAE PASS"
+      },
+      "selfie": {
+        "face_match": "match",
+        "compared_with": "passport photo",
+        "score_pct": 97
+      },
+      "address": {
+        "apartment": "Apt 1204",
+        "building": "Sky Tower",
+        "area": "Al Reem Island",
+        "city": "Abu Dhabi",
+        "po_box": null,
+        "country": "United Arab Emirates",
+        "proof": "tenancy_contract",
+        "proof_check": "Name matches passport"
+      },
+      "phone": "+971 50 123 4567",
+      "tax": {
+        "residencies": [
+          {
+            "country": "United Arab Emirates",
+            "tin": null,
+            "tin_reason": "The UAE doesn't issue TINs to individuals"
+          }
+        ],
+        "will_report_changes_within_30_days": true,
+        "demo_only_second_country": {
+          "country": "United Kingdom",
+          "note": "Tax2 screen shows UK only to demonstrate the TIN field; Layla's real answer is UAE only"
+        }
+      },
+      "investor_status": {
+        "category": "Professional Client (ADGM)",
+        "decided_by": "officer",
+        "proof_of_assets": [
+          "portfolio_statement",
+          "company_valuation"
+        ],
+        "net_assets_estimate_usd": 1845000,
+        "experience": {
+          "investing_for": "5+ years",
+          "trade_frequency": "Every month",
+          "invested_in": [
+            "Shares",
+            "Bonds",
+            "Funds / ETFs"
+          ],
+          "typical_trade_size": "USD 10,000–50,000",
+          "decisions": "On my own",
+          "worked_in_finance": false,
+          "qualifications": [
+            "None"
+          ]
+        }
+      },
+      "source_of_funds": {
+        "employment_status": "Employed",
+        "employer": "Falcon Capital LLC",
+        "job_title": "Investment Manager",
+        "annual_income": "AED 500,000–1,000,000",
+        "sources": [
+          "Salary",
+          "Investments"
+        ],
+        "currency": "USD",
+        "amount": 250000,
+        "notes": "Savings from salary and dividends",
+        "documents": [
+          "salary_certificate",
+          "investment_statement"
+        ]
+      },
+      "pep": {
+        "is_pep": false,
+        "family_or_associate_pep": false
+      },
+      "declarations": [
+        "The information I've given is true and complete",
+        "I'm acting on my own behalf, not for someone else",
+        "I agree to the processing of my personal data for KYC",
+        "I understand the fund will treat me as a Professional Client, and some protections for retail clients won't apply to me"
+      ],
+      "signed_at": "2026-12-21T15:20:00+04:00",
+      "documents": [
+        {
+          "id": "passport",
+          "type": "Passport",
+          "specimen": "documents/passport.svg",
+          "preview": "documents/png/passport.png",
+          "pages": 1,
+          "file_name_in_app": "passport_photo.jpg"
+        },
+        {
+          "id": "emirates_id_front",
+          "type": "Emirates ID · front",
+          "specimen": "documents/resident-id-front.svg",
+          "preview": "documents/png/resident-id-front.png",
+          "pages": 1,
+          "file_name_in_app": "from UAE PASS",
+          "note": "Not uploaded; data comes from UAE PASS. Image for the officer only"
+        },
+        {
+          "id": "emirates_id_back",
+          "type": "Emirates ID · back",
+          "specimen": "documents/resident-id-back.svg",
+          "preview": "documents/png/resident-id-back.png",
+          "pages": 1,
+          "file_name_in_app": "from UAE PASS"
+        },
+        {
+          "id": "tenancy_contract",
+          "type": "Tenancy contract",
+          "specimen": "documents/tenancy-contract.svg",
+          "preview": "documents/png/tenancy-contract.png",
+          "pages": 1,
+          "file_name_in_app": "tenancy_contract.pdf",
+          "number": "2026/AD/123456",
+          "valid_from": "2026-09-01",
+          "valid_to": "2027-08-31",
+          "annual_rent_aed": 120000
+        },
+        {
+          "id": "utility_bill",
+          "type": "Utility bill (alternative proof of address)",
+          "specimen": "documents/utility-bill.svg",
+          "preview": "documents/png/utility-bill.png",
+          "pages": 1,
+          "file_name_in_app": "utility_bill.pdf",
+          "account": "1000 2345 6789",
+          "bill_date": "2026-12-05",
+          "note": "Not used in the main path"
+        },
+        {
+          "id": "portfolio_statement",
+          "type": "Broker statement",
+          "specimen": "documents/portfolio-statement.svg",
+          "preview": "documents/png/portfolio-statement.png",
+          "pages": 4,
+          "file_name_in_app": "portfolio_statement.pdf",
+          "total_usd": 1327800,
+          "as_of": "2026-11-30"
+        },
+        {
+          "id": "company_valuation",
+          "type": "Company shares valuation",
+          "specimen": "documents/company-valuation.svg",
+          "preview": "documents/png/company-valuation.png",
+          "pages": 12,
+          "file_name_in_app": "company_valuation.pdf",
+          "stake_value_aed": 1900000
+        },
+        {
+          "id": "salary_certificate",
+          "type": "Salary certificate",
+          "specimen": "documents/salary-certificate.svg",
+          "preview": "documents/png/salary-certificate.png",
+          "pages": 1,
+          "file_name_in_app": "salary_certificate.pdf",
+          "monthly_total_aed": 65000
+        },
+        {
+          "id": "investment_statement",
+          "type": "Investment statement, last 3 months",
+          "specimen": "documents/investment-statement.svg",
+          "preview": "documents/png/investment-statement.png",
+          "pages": 3,
+          "file_name_in_app": "investment_statement.pdf"
+        }
+      ],
+      "capture_error_samples": "documents/capture-errors/ (passport and Emirates ID: ok, glare, blur, cropped)"
+    },
+    "james": {
+      "role": "company_representative",
+      "full_name": "James Carter",
+      "initials": "JC",
+      "title": "Chief Financial Officer",
+      "email": "james.carter@example.com",
+      "company": "hudson_ridge",
+      "is_beneficial_owner": false,
+      "personal_kyc": false,
+      "signatory_id": {
+        "type": "US driver's license",
+        "number": "987 654 321",
+        "last_name": "CARTER",
+        "first_name": "JAMES",
+        "date_of_birth": "1984-11-02",
+        "address": "200 Sample Avenue, New York, NY 10011",
+        "date_of_issue": "2024-06-01",
+        "date_of_expiry": "2032-11-02",
+        "check": "name matches",
+        "file": "drivers_license.jpg",
+        "specimen": "documents/drivers-license-front-james.svg",
+        "preview": "documents/png/drivers-license-front-james.png"
+      },
+      "declarations": [
+        "I'm authorised to act for Hudson Ridge Capital LLC",
+        "The information given is true and complete",
+        "The company invests on its own behalf, not for someone else",
+        "I understand the fund will treat the company as a Professional Client, and some protections for retail clients won't apply",
+        "I certify the company's Form W-9: name, address, EIN and tax classification are correct"
+      ],
+      "signed_at": "2026-12-21T16:05:00-05:00"
+    },
+    "emily": {
+      "role": "beneficial_owner",
+      "full_name": "Emily Ross",
+      "initials": "ER",
+      "email": "emily.ross@example.com",
+      "company": "hudson_ridge",
+      "ownership_pct": 60,
+      "is_director": true,
+      "is_control_person": true,
+      "citizenship": "United States",
+      "invite": {
+        "sent_at": "2026-12-21",
+        "sent_by": "james"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-22T10:40:00-05:00",
+      "id_document": {
+        "type": "US driver's license",
+        "last_name": "ROSS",
+        "first_name": "EMILY",
+        "number": "123 456 789",
+        "issued_by": "New York State",
+        "date_of_birth": "1979-07-09",
+        "sex": "F",
+        "address": "41 Example Street, Apt 3B, Brooklyn, NY 11201",
+        "date_of_issue": "2023-03-15",
+        "date_of_expiry": "2031-07-09",
+        "source": "2D barcode on the back"
+      },
+      "selfie": {
+        "face_match": "match",
+        "compared_with": "license photo",
+        "score_pct": 96
+      },
+      "address": {
+        "street": "41 Example Street",
+        "unit": "Apt 3B",
+        "city": "Brooklyn",
+        "state": "New York",
+        "zip": "11201",
+        "country": "United States",
+        "proof": "utility_bill",
+        "proof_check": "Name matches license"
+      },
+      "ssn": {
+        "full": "123-45-6789",
+        "masked": "•••-••-6789",
+        "note": "Fictional. Only SSN accepted for US beneficial owners (no ITIN)"
+      },
+      "pep": {
+        "is_pep": false,
+        "family_or_associate_pep": false
+      },
+      "declarations": [
+        "I'm a beneficial owner of Hudson Ridge Capital LLC with 25% or more",
+        "The information I've given is true and complete",
+        "I agree to the processing of my personal data for KYC"
+      ],
+      "documents": [
+        {
+          "id": "license_front",
+          "type": "Driver's license · front",
+          "specimen": "documents/drivers-license-front-emily.svg",
+          "preview": "documents/png/drivers-license-front-emily.png",
+          "pages": 1,
+          "file_name_in_app": "drivers_license_front.jpg"
+        },
+        {
+          "id": "license_back",
+          "type": "Driver's license · back",
+          "specimen": "documents/drivers-license-back-emily.svg",
+          "preview": "documents/png/drivers-license-back-emily.png",
+          "pages": 1,
+          "file_name_in_app": "drivers_license_back.jpg"
+        },
+        {
+          "id": "utility_bill",
+          "type": "Electricity bill",
+          "specimen": "documents/us-utility-bill-emily.svg",
+          "preview": "documents/png/us-utility-bill-emily.png",
+          "pages": 1,
+          "file_name_in_app": "utility_bill_dec2026.pdf",
+          "account_masked": "••4821",
+          "issued": "2026-12-02"
+        }
+      ]
+    },
+    "michael": {
+      "role": "beneficial_owner",
+      "full_name": "Michael Chen",
+      "initials": "MC",
+      "email": "m.chen@example.com",
+      "company": "hudson_ridge",
+      "ownership_pct": 30,
+      "is_director": false,
+      "citizenship": "United States",
+      "invite": {
+        "sent_at": "2026-12-21",
+        "sent_by": "james"
+      },
+      "status": "verified",
+      "verified_at": "2026-12-21",
+      "id_document": {
+        "type": "US passport",
+        "number": "X12345678",
+        "date_of_birth": "1981-05-22",
+        "date_of_expiry": "2030-08-14"
+      },
+      "address": {
+        "street": "18 Sample Lane",
+        "city": "Jersey City",
+        "state": "New Jersey",
+        "zip": "07302",
+        "country": "United States",
+        "proof": "bank_statement"
+      },
+      "ssn": {
+        "full": "987-65-4320",
+        "masked": "•••-••-4320"
+      },
+      "pep": {
+        "is_pep": false,
+        "family_or_associate_pep": false
+      },
+      "documents": [],
+      "note": "Not shown in the app beyond name, share and status. Details invented here for the officer console; no specimen images yet.",
+      "selfie": {
+        "face_match": "match",
+        "compared_with": "passport photo",
+        "score_pct": 95
+      }
+    }
+  },
+  "companies": {
+    "hudson_ridge": {
+      "legal_name": "Hudson Ridge Capital LLC",
+      "type": "LLC",
+      "state": "New York",
+      "date_of_incorporation": "2016-04-12",
+      "status": "Active",
+      "registry_check": "Matches state registry",
+      "registered_address": "350 Example Avenue, Suite 1200, New York, NY 10001",
+      "office_address": "Same as registered",
+      "ein": "12-3456789",
+      "tax_classification": "LLC · Partnership",
+      "tax_form": "W-9 (certified by James at signing)",
+      "director": "emily",
+      "signatory": "james",
+      "shareholders": [
+        {
+          "person": "emily",
+          "units": 600000,
+          "pct": 60,
+          "since": "2016-04-12"
+        },
+        {
+          "person": "michael",
+          "units": 300000,
+          "pct": 30,
+          "since": "2019-06-03"
+        },
+        {
+          "name": "Five other members",
+          "units": 100000,
+          "pct": 10,
+          "verify": false
+        }
+      ],
+      "qualification": {
+        "basis": "Total assets over USD 5 million",
+        "not_formed_to_invest_in_this_fund": true,
+        "evidence": [
+          "financial_statements"
+        ],
+        "total_assets_usd": 7600000,
+        "members_equity_usd": 6450000,
+        "other_bases_in_ui": [
+          "All owners are accredited investors (needs one accountant or lawyer letter)",
+          "Regulated institution (regulator + registration number, e.g. SEC)",
+          "Other (free text + optional files)"
+        ]
+      },
+      "documents": [
+        {
+          "id": "articles_of_association",
+          "type": "Articles of association",
+          "specimen": "documents/articles-of-association.svg",
+          "preview": "documents/png/articles-of-association.png",
+          "pages": 32,
+          "file_name_in_app": "articles_of_association.pdf"
+        },
+        {
+          "id": "shareholder_register",
+          "type": "Shareholder register",
+          "specimen": "documents/shareholder-register.svg",
+          "preview": "documents/png/shareholder-register.png",
+          "pages": 1,
+          "file_name_in_app": "shareholder_register_2026.pdf",
+          "as_of": "2026-12-01"
+        },
+        {
+          "id": "board_resolution",
+          "type": "Board resolution",
+          "specimen": "documents/board-resolution.svg",
+          "preview": "documents/png/board-resolution.png",
+          "pages": 2,
+          "file_name_in_app": "board_resolution.pdf",
+          "date": "2026-12-10",
+          "note": "Shown as 'Needed' on RepDocs, uploaded before signing"
+        },
+        {
+          "id": "ein_letter",
+          "type": "EIN letter from the IRS",
+          "specimen": "documents/ein-letter.svg",
+          "preview": "documents/png/ein-letter.png",
+          "pages": 1,
+          "file_name_in_app": "irs_ein_letter.pdf",
+          "notice_date": "2016-04-20"
+        },
+        {
+          "id": "financial_statements",
+          "type": "Financial statements 2025, audited",
+          "specimen": "documents/financial-statements.svg",
+          "preview": "documents/png/financial-statements.png",
+          "pages": 28,
+          "file_name_in_app": "financial_statements_2025.pdf"
+        }
+      ]
+    }
+  },
+  "screening": {
+    "note": "Automatic sanctions (OFAC and others), PEP lists and adverse media. Results are for the officer only. Suggested demo values; change freely.",
+    "results": [
+      {
+        "subject": "layla",
+        "sanctions": "clear",
+        "pep": "clear",
+        "adverse_media": "clear"
+      },
+      {
+        "subject": "hudson_ridge",
+        "sanctions": "clear",
+        "adverse_media": "clear"
+      },
+      {
+        "subject": "james",
+        "sanctions": "clear",
+        "pep": "clear",
+        "adverse_media": "clear"
+      },
+      {
+        "subject": "emily",
+        "sanctions": "clear",
+        "pep": "clear",
+        "adverse_media": "clear"
+      },
+      {
+        "subject": "michael",
+        "sanctions": "possible_match",
+        "pep": "clear",
+        "adverse_media": "clear",
+        "match": {
+          "list": "Sanctions list (fictional entry)",
+          "name": "Michael Chen",
+          "date_of_birth": "1965-01-30",
+          "nationality": "other",
+          "score": 0.82,
+          "suggested_outcome": "false positive: date of birth and nationality differ"
+        }
+      }
+    ],
+    "run_at": {
+      "layla": "2026-12-21T15:21:00+04:00",
+      "hudson_ridge": "2026-12-22T10:41:00-05:00"
+    }
+  },
+  "queue_other_applications": {
+    "note": "Extra fictional cases so the officer queue looks real. Listed in the queue only; no details or documents.",
+    "items": [
+      {
+        "reference": "KYC-2026-04833",
+        "applicant": "Sarah Whitman",
+        "type": "individual",
+        "jurisdiction": "New York, USA",
+        "status": "in_review",
+        "submitted_at": "2026-12-21T11:12:00-05:00",
+        "flags": []
+      },
+      {
+        "reference": "KYC-2026-04790",
+        "applicant": "Khalid Saeed Al Nuaimi",
+        "type": "individual",
+        "jurisdiction": "Abu Dhabi, UAE",
+        "status": "waiting_for_client",
+        "submitted_at": "2026-12-18T09:40:00+04:00",
+        "flags": [],
+        "open_request": "Salary certificate",
+        "open_request_sent": "2026-12-20"
+      },
+      {
+        "reference": "KYC-2026-04801",
+        "applicant": "Daniel Brooks",
+        "type": "individual",
+        "jurisdiction": "New York, USA",
+        "status": "in_review",
+        "submitted_at": "2026-12-19T14:05:00-05:00",
+        "flags": [
+          "Data edited after OCR"
+        ]
+      },
+      {
+        "reference": "KYC-2026-04756",
+        "applicant": "Al Noor Holdings Ltd",
+        "type": "company",
+        "jurisdiction": "Abu Dhabi, UAE",
+        "status": "approved",
+        "submitted_at": "2026-12-15T10:30:00+04:00",
+        "flags": [],
+        "decided_at": "2026-12-17"
+      },
+      {
+        "reference": "KYC-2026-04731",
+        "applicant": "Meridian Bay Partners LP",
+        "type": "company",
+        "jurisdiction": "New York, USA",
+        "status": "rejected",
+        "submitted_at": "2026-12-12",
+        "decided_at": "2026-12-16",
+        "flags": []
+      },
+      {
+        "reference": "KYC-2026-04718",
+        "applicant": "Fatima Rashid Al Suwaidi",
+        "type": "individual",
+        "jurisdiction": "Abu Dhabi, UAE",
+        "status": "approved",
+        "submitted_at": "2026-12-10",
+        "decided_at": "2026-12-11",
+        "flags": []
+      },
+      {
+        "reference": "KYC-2026-04702",
+        "applicant": "Cedar Point Ventures LLC",
+        "type": "company",
+        "jurisdiction": "New York, USA",
+        "status": "approved",
+        "submitted_at": "2026-12-08",
+        "decided_at": "2026-12-10",
+        "flags": []
+      },
+      {
+        "reference": "KYC-2026-04689",
+        "applicant": "Thomas Reid",
+        "type": "individual",
+        "jurisdiction": "New York, USA",
+        "status": "rejected",
+        "submitted_at": "2026-12-05",
+        "decided_at": "2026-12-09",
+        "flags": []
+      },
+      {
+        "reference": "KYC-2026-04674",
+        "applicant": "Gulf Horizon Trading LLC",
+        "type": "company",
+        "jurisdiction": "Abu Dhabi, UAE",
+        "status": "approved",
+        "submitted_at": "2026-12-03",
+        "decided_at": "2026-12-04",
+        "flags": []
+      }
+    ]
+  },
+  "statuses": {
+    "new": "New",
+    "in_review": "In review",
+    "waiting_for_client": "Waiting for client",
+    "approved": "Approved",
+    "rejected": "Rejected"
+  },
+  "officers": [
+    {
+      "id": "omar",
+      "full_name": "Omar Haddad",
+      "initials": "OH",
+      "role": "KYC officer"
+    }
+  ],
+  "queue_totals": {
+    "all": 1505,
+    "active": 5,
+    "new": 2,
+    "in_review": 2,
+    "waiting_for_client": 1,
+    "approved": 1417,
+    "rejected": 83,
+    "note": "Archive (approved, rejected) is only listed for history. Active = new + in_review + waiting_for_client"
+  },
+  "status_rules": {
+    "new": "Just arrived. A company arrives only after every beneficial owner has verified",
+    "in_review": "The officer has opened the application and started working on it",
+    "waiting_for_client": "The officer requested a document; the client answers in the app",
+    "approved": "Archive",
+    "rejected": "Archive"
+  }
+}

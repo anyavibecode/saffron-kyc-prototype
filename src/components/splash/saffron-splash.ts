@@ -45,8 +45,11 @@ export type SplashOptions = {
 /** The proverb “A white coin is useful on a black day” + “saffron”, word by word. */
 const WORDS = ["القرش", "الأبيض", "ينفع", "في", "اليوم", "الأسود", "·", "زعفران", "·"];
 
-/** Brand ramp: deep wine -> wine -> brick -> vermilion -> saffron. */
-const RAMP: number[][] = [
+/** Background: diagonal gradient edge -> centre -> edge. Exported for the style guide. */
+export const SPLASH_BG = { edge: "#130A0C", centre: "#4A1820" } as const;
+
+/** Brand ramp: deep wine -> wine -> brick -> vermilion -> saffron. Exported for the style guide. */
+export const RAMP: number[][] = [
   [0x40, 0x14, 0x1a],
   [0x76, 0x25, 0x30],
   [0xaf, 0x39, 0x25],
@@ -153,7 +156,7 @@ export function buildSaffronSplash(opts: SplashOptions = {}): string {
     }
   }
 
-  const bg = `<svg class="ss-flat" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="${p}-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="${h}"><stop offset="0" stop-color="#130A0C"/><stop offset=".5" stop-color="#4A1820"/><stop offset="1" stop-color="#130A0C"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${p}-bg)"/></svg>`;
+  const bg = `<svg class="ss-flat" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="${p}-bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${w}" y2="${h}"><stop offset="0" stop-color="${SPLASH_BG.edge}"/><stop offset=".5" stop-color="${SPLASH_BG.centre}"/><stop offset="1" stop-color="${SPLASH_BG.edge}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${p}-bg)"/></svg>`;
   const mark = wordmark
     ? `<svg class="ss-flat" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><defs><linearGradient id="${p}-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".55" stop-color="#130A0C" stop-opacity="0"/><stop offset="1" stop-color="#130A0C" stop-opacity=".95"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#${p}-fade)"/></svg>` +
       `<svg class="ss-flat ss-mark" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="Saffron Capital"><g font-family="Amiri" text-anchor="middle" fill="#F7F7F7"><text x="${w / 2 + w * 0.0125}" y="${h - w * 0.4615}" font-weight="${weight}" font-size="${w * 0.092}" letter-spacing="${w * 0.0125}">SAFFRON</text><text x="${w / 2}" y="${h - w * 0.4615 + w * 0.1}" font-style="italic" font-size="${w * 0.095}" fill="#F39200">Capital</text></g></svg>`
